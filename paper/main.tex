@@ -1,0 +1,1337 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Gtype}{\mathcal{G}(n, W)}
+\newcommand{\Cbox}{C_{\mathrm{box}}}
+
+\title{\textbf{Sharp $\Omega(\sqrt{n})$ Regular Induced Subgraphs in Type-Based Random Graphs: Unconditional Resolution of Levy's Local Limit and Correlation Hypotheses}}
+\author{Fran\c{c}ois Charroin}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an $n$-vertex graph $G$, let $F(G)$ be the largest order of a regular induced subgraph of $G$ and $f(n) := \min_{|V(G)|=n} F(G)$ the Erd\H{o}s--Fajtlowicz--Staton function.
+Dyson and McKay recently proved $f(n) \le (\sqrt{2e}+o(1))\sqrt{n}$ via type-based random graphs $\Gtype$ with symmetric, $L$-Lipschitz graphons $W : [0,1]^2 \to [p_0, 1-p_0]$.
+Levy conjectured $F(G) \ge (\sqrt{2e}-o(1))\sqrt{n}$ a.a.s.\ for every such $\Gtype$ and proved $F(G) \ge n^{1/2-\varepsilon}$ conditionally on two analytic hypotheses: an inhomogeneous local limit lower bound (Hypothesis~4.1) and a sublinear-overlap correlation estimate (Hypothesis~4.3).
+
+We resolve both hypotheses unconditionally, extend correlation control to linear overlaps $\kappa \le 0.25\,y$, and upgrade the lower bound to the sharp order $\Omega(\sqrt{n})$.
+First, exact inhomogeneous exponential tilting (via frozen-Jacobian Banach contraction and a Polyak--\L ojasiewicz bound), Isaev and McKay's complex-martingale saddle-point method, and a $2$-peak exact-matrix torus tail prove Hypothesis~4.1 verbatim.
+Second, a $2\times 2$-block pre-whitener on $\T^{2y}$, exact convex coupling, Schur determinant factorization, $2$D Poisson/Jacobi-theta degree summation, and a $4$-peak torus tail prove Hypothesis~4.3 across all $2 \le \kappa \le 0.25\,y$, while uncovering an exact $1/v_p$-free two-copy cumulant cancellation through order $x^3$.
+
+Third, a self-contained $2$-step Fourier--Bessel bound yields $d^{-y/2}$ high-overlap decay ($d = y - \kappa$).
+Combined with inverse-probability-weighted counts on $J = \Theta(n^{1/4})$ disjoint slices, this gives $F(G) \ge c^*(p_0,L)\sqrt{n}$ with failure probability at most $\exp(-\Omega(n^{1/4}))$---explicitly $c^*(0.25, 0.25) = 2.23149$ for $W_{0.25}$ and $c^*(0.25, 0.5) = 1.57790$ at slope $L = 0.5$, capturing $67.67\%$ of the first-moment threshold and $73.92\%$ of the typical-subset uniform-box ceiling---as well as $F(G) \ge \sqrt{n}/\omega(n)$ a.a.s.\ on a single slice and a structural diagnosis of the obstructions to $\sqrt{2e}$.
+Key auxiliary algebraic and trigonometric identities supporting the proofs (including the half-space cosine-sum inequality, 4-peak phase invariance, the 4D Schur bound, and the $1/v_p$ rational cancellation) are additionally machine-checked in Lean~4 with Mathlib.
+\end{abstract}
+
+%======================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+%======================================================================
+
+Given a finite simple graph $G$, write $F(G)$ for the maximum number of vertices in a regular induced subgraph of $G$, and define the Ramsey-type extremal function
+\[
+  f(n) \;:=\; \min\bigl\{F(G) : |V(G)| = n\bigr\}.
+\]
+The determination of $f(n)$ was posed by Erd\H{o}s, Fajtlowicz, and Staton~\cite{erdos1991degree,erdos1995favourite,fajtlowicz1995ramsey} (Erd\H{o}s Problem~\#82), who asked whether $f(n)/\log n \to \infty$, motivated by Ramsey's lower bound $f(n) \ge (\frac{1}{2}-o(1))\log_2 n$.
+For homogeneous binomial random graphs $G(n,1/2)$, Krivelevich, Sudakov, and Wormald~\cite{krivelevich2011regular} proved that a.a.s.\ $F(G(n,1/2)) = \Theta(n^{2/3})$ (more precisely, w.h.p.\ $F(G(n,1/2)) \le 2n^{2/3}$ while an induced regular subgraph of order $k$ exists w.h.p.\ for every $k = o(n^{2/3})$); see also Alon, Krivelevich, and Sudakov~\cite{alon2008nearly} for large nearly regular induced subgraphs and Bollob\'as~\cite{bollobas2001random} and Alon--Spencer~\cite{alon2016probabilistic} for probabilistic background.
+
+A major recent breakthrough by Dyson and McKay~\cite{dyson2026ramsey} shattered the $n^{2/3}$ barrier by introducing inhomogeneous \emph{type-based random graphs} (a dense graphon instance of the Bollob\'as--Janson--Riordan inhomogeneous framework~\cite{bollobas2007inhomogeneous}): sampling vertex types $x_1,\dots,x_n \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}[0,1]$ and connecting $i < j$ independently with probability $W_{\mathrm{DM}}(x_i,x_j) = \frac{1}{2}(x_i + x_j)$ (or its $[p_0,1-p_0]$-truncated family $W_\delta(x,y) = \delta + (\frac{1}{2}-\delta)(x+y)$ as $\delta \to 0^+$, having slope $\alpha = L = \frac{1}{2}$), they proved by a first-moment upper bound that a.a.s.\ $F(G) \le (\sqrt{2e}+o(1))\sqrt{n}$, thereby establishing $f(n) \le (\sqrt{2e}+o(1))\sqrt{n}$ ($\sqrt{2e} \approx 2.33164$).
+More generally, for any linear kernel $W(x,y) = p_0 + \alpha(x+y)$ ($\alpha = L \le \frac{1-2p_0}{2}$), the Gaussian first-moment threshold is $y_{\mathrm{FM}}(\alpha) := \sqrt{e/\alpha}\sqrt{n}$; in particular, the clipped kernel $W_{0.25}(x,y) = \frac{1}{4} + \frac{1}{4}(x+y)$ has $p_0 = 0.25$, least Lipschitz constant $L = \alpha = \frac{1}{4}$, and first-moment threshold $2\sqrt{e}\sqrt{n} \approx 3.29744\sqrt{n}$.
+
+In a direct companion paper, Levy~\cite{levy2026lower} initiated the reverse lower-bound program for the entire Lipschitz graphon family:
+
+\begin{definition}[Type-based random graph $\Gtype$, {\cite[Definition~1.2]{levy2026lower}}]\label{def:gtype}
+Fix $0 < p_0 < 1/2$ and a symmetric kernel $W : [0,1]^2 \to [p_0, 1-p_0]$ that is Lipschitz with least constant $L > 0$, meaning $|W(x,y)-W(x',y')| \le L(|x-x'|+|y-y'|)$ for all $x,y,x',y' \in [0,1]$.
+Let $x_1,\dots,x_n \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Unif}[0,1]$ be vertex types, and conditional on $x = (x_1,\dots,x_n)$, form $G \sim \Gtype$ on $[n]$ by including each unordered edge $\{i,j\}$ independently with probability $p_{ij} := W(x_i,x_j)$.
+\end{definition}
+
+Levy~\cite[Conjecture~1.3]{levy2026lower} conjectured that for every $W$ satisfying Definition~\ref{def:gtype}, a.a.s.\ $F(G) \ge (\sqrt{2e}-o(1))\sqrt{n}$, which would show that $\sqrt{2e}\sqrt{n}$ is the exact limit of the type-based graphon paradigm.
+As evidence, Levy~\cite[Theorem~1.4]{levy2026lower} proved that for any $\varepsilon \in (0,1/8)$, $w = n^{-1/4}$, and $y = \lceil n^{1/2-\varepsilon}\rceil$, a.a.s.\ $F(G) \ge n^{1/2-\varepsilon}$ \emph{conditionally} on two analytic hypotheses inside a narrow type window $B := \{i \in [n] : x_i \in [c_0, c_0 + w]\}$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Hypothesis~4.1 ($\mathrm{LLT}(w,y)$):} There exist constants $c, C > 0$ depending only on $p_0$ such that a.a.s.\ over $x$, for every $S \subseteq B$ of size $|S|=y$ and the least integer $t \ge \bar{\mu}_S := y^{-1}\sum_{u \in S}\mu_u(S)$ with $2 \mid y t$ (where $\mu_u(S) := \sum_{v \in S \setminus \{u\}} p_{uv}$),
+  \begin{equation}\label{eq:hyp41_verbatim}
+    \Prob\bigl(G[S]\text{ is }t\text{-regular} \mid x\bigr) \;\ge\; \left(\frac{c}{\sqrt{y}}\right)^{y-1} \exp\!\left(-\frac{C}{y}\sum_{u \in S}\bigl(t - \mu_u(S)\bigr)^2\right).
+  \end{equation}
+  \item \textbf{Hypothesis~4.3 ($\mathrm{COR}(w,y)$):} Writing $A_S := \{G[S]\text{ is regular (of any degree)}\}$, there exists $C > 0$ such that uniformly over all $S, S' \subseteq B$ with $|S|=|S'|=y$ and overlap $\kappa := |S \cap S'| \in [2,\, y/\sqrt{\log n}]$,
+  \begin{equation}\label{eq:hyp43_verbatim}
+    \Prob(A_S \cap A_{S'} \mid x) \;\le\; \bigl(1 + o(1)\bigr)\, e^{C\kappa^2 / y}\, \Prob(A_S \mid x)\,\Prob(A_{S'} \mid x).
+  \end{equation}
+\end{itemize}
+
+A crucial technical obstacle noted in~\cite{levy2026lower} is that classical degree-sequence enumeration results of McKay and Wormald~\cite{mckay1990asymptotic}, Barvinok and Hartigan~\cite{barvinok2013number}, and the degree-sequence section of Isaev and McKay~\cite[Section~5]{isaev2018complex} treat uniform (or rank-one $\beta$-model) ensembles in which graphs sharing a degree sequence are equiprobable.
+In $\Gtype$, however, the edge matrix $(p_{uv})_{u,v\in S}$ is genuinely non-rank-one, so equal-degree graphs carry non-constant likelihood weights.
+We overcome this by observing that the general complex-martingale saddle-point engine of Isaev and McKay~\cite[Theorem~4.4, Remark~4.5, and Lemma~4.9]{isaev2018complex} does \emph{not} require equal-degree equiprobability: after exact inhomogeneous exponential tilting that cancels the linear Fourier phase identically, it yields a sharp two-sided local limit theorem for both one-copy and coupled two-copy integrals up to linear overlaps $\kappa \le 0.25\,y$.
+
+\subsection{Main Theorems}\label{sec:main_theorems}
+
+Throughout, write $v_p := p(1-p)$ for $p \in (0,1)$, $v_0 := p_0(1-p_0)$, $A_{S,t} := \{G[S]\text{ is }t\text{-regular}\}$, and $A_S := \bigsqcup_{t : 2 \mid yt} A_{S,t}$.
+For any symmetric edge-probability matrix $P = (p_{uv})_{u,v\in S}$ with $p_{uu}=0$, let $A_S(P)$ denote its symmetric degree-covariance matrix: $(A_S)_{uv} = p_{uv}(1-p_{uv})$ for $u \neq v$ and $(A_S)_{uu} = \sum_{v \neq u} p_{uv}(1-p_{uv})$.
+
+\begin{theorem}[Unconditional resolution of Levy's Hypotheses~4.1 and~4.3 and linear-overlap extension]\label{thm:hyp41_43}
+Let $W : [0,1]^2 \to [p_0, 1-p_0]$ satisfy Definition~\ref{def:gtype}, let $B = \{i \in [n] : x_i \in [c_0, c_0+w]\}$ with $w = O(y^{-1/2})$ as $y \to \infty$, and condition on any realization of types $x$.
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Inhomogeneous local limit theorem and Hypothesis~4.1 ($\mathrm{LLT}(w,y)$):}
+  There exists $\delta_1 = \delta_1(p_0) > 0$ such that for all sufficiently large $y$, every $S \subseteq B$ with $|S|=y$, and every integer $t$ with $2 \mid y t$ and $|t - \bar{\mu}_S| \le \delta_1 y$, the tilted degree system $\sum_{v \in S \setminus \{u\}} \tilde{p}_{uv}(\eta^*) = t$ ($u \in S$), where $\tilde{p}_{uv}(\eta) := \frac{p_{uv}e^{-\eta_u-\eta_v}}{1-p_{uv}+p_{uv}e^{-\eta_u-\eta_v}}$, admits a unique solution $\eta^* \in \R^S$ satisfying $\|\eta^*\|_\infty \le C_0(p_0)(Lw + |t-\bar{\mu}_S|/y)$.
+  Its tilting cost $\Phi_{\mathrm{cost}}(\eta^*) := -\Lambda_S(\eta^*)$ satisfies
+  \begin{equation}\label{eq:thm1_cost_bounds}
+    0 \;\le\; \Phi_{\mathrm{cost}}(\eta^*) \;\le\; \frac{1}{2\tilde{v}_{\min}(y-2)}\sum_{u \in S}\bigl(t - \mu_u(S)\bigr)^2,
+  \end{equation}
+  where $\tilde{v}_{\min} = \min_{e}\min\{p_e(1-p_e),\tilde{p}_e(1-\tilde{p}_e)\} \ge \frac{1}{2}p_0(1-\frac{1}{2}p_0)$, and
+  \begin{equation}\label{eq:thm1_llt_asym}
+    \Prob(A_{S,t} \mid x) \;=\; \bigl(1 + O((\log y)^9 y^{-1/2})\bigr)\, e^{-\Phi_{\mathrm{cost}}(\eta^*)} \cdot 2(2\pi)^{-y/2}\bigl(\det \widetilde{A}_S\bigr)^{-1/2} e^{\E[Q_4] - \frac{1}{2}\E[\Psi_3^2]},
+  \end{equation}
+  with $\widetilde{A}_S = A_S(\widetilde{P})$ and $O(1)$ Gaussian cumulants $\E[Q_4] - \frac{1}{2}\E[\Psi_3^2] = -\frac{1}{12\bar{v}_S} - \frac{1}{6} + O_{p_0}(Lw + y^{-1})$, where $\bar{v}_S := \binom{y}{2}^{-1}\sum_{\{u,v\} \subset S}\tilde{p}_{uv}(1-\tilde{p}_{uv})$ denotes the average \emph{tilted} edge variance on $S$.
+  In particular, Levy's Hypothesis~4.1~\eqref{eq:hyp41_verbatim} holds verbatim (deterministically for every $x$) for all sufficiently large $y$ with universal $c = (2\pi)^{-1/2} \approx 0.39894$ and $C(p_0) = \frac{4}{p_0(2-p_0)}$ (asymptotically $\frac{1.05}{2v_0}$), where the exponent absorption $(c_1/\sqrt{y})^y e^{\E[Q_4] - \frac{1}{2}\E[\Psi_3^2]} \ge (c/\sqrt{y})^{y-1}$ (absorbing both the extra $y^{-1/2}$ and the $O_{p_0}(1)$ cumulant factor) already holds for all $y \ge y_0(p_0) \in \{4,5,6\}$.
+
+  \item \textbf{Linear-overlap correlation and Hypothesis~4.3 ($\mathrm{COR}(w,y)$):}
+  Uniformly over all $S, S' \subseteq B$ with $|S|=|S'|=y$ and overlap $\kappa := |S \cap S'| \in [2,\, \eta y]$ where $\eta := 0.25$,
+  \begin{equation}\label{eq:thm1_master_cor}
+    \frac{\Prob(A_S \cap A_{S'} \mid x)}{\Prob(A_S \mid x)\,\Prob(A_{S'} \mid x)} \;\le\; \bigl(1 + o_y(1)\bigr)\exp\!\left(0.52\,\frac{\kappa^3}{y^2} + C_1(p_0)\frac{\kappa^2}{y^2} + C_2(p_0,L)\,\kappa^2 w^2\right),
+  \end{equation}
+  where on sublinear overlaps $\kappa = o(y)$ the leading cubic term is $\frac{\kappa^3}{2y^2}$ (while $0.52\,\frac{\kappa^3}{y^2}$ dominates the exact zero-sum Schur contribution $-\frac{\kappa-1}{2}\ln\bigl(1-(\frac{\kappa-2}{y-2})^2\bigr)$ uniformly across all $2 \le \kappa \le 0.25\,y$), and the explicit constants are $C_2(p_0,L) := \frac{3L^2}{v_0}$ and $C_1(p_0) := 3 + \frac{330}{v_0} + 1.2\,C_\Theta(p_0)$, where $C_\Theta(p_0) := \sup_{v \ge v_0} C_\Theta(v, 2)$ is the explicit $2$D Jacobi-theta constant of Proposition~\ref{prop:2d_poisson} (with $C_\Theta(p_0) = C_\Theta(v_0, 2)$ for all $p_0 \ge 0.06$, e.g., $C_\Theta(0.25) = 0.9981$, $C_1(0.25) = 1764.20$, and $C_2(0.25, 0.5) = 4.000$).
+  On Levy's sublinear range $\kappa \le y/\sqrt{\log n}$ with $y w^2 = O(1)$, the exponent in~\eqref{eq:thm1_master_cor} is at most $C\kappa^2/y$, resolving Hypothesis~4.3~\eqref{eq:hyp43_verbatim} and hence Levy's Theorem~1.4 unconditionally.
+\end{enumerate}
+\end{theorem}
+
+Extending correlation control from $\kappa \le y/\sqrt{\log n}$ (the $\kappa \le y/\sqrt{\log n}$ cutoff of Hypothesis~4.3; cf.\ Remark~4.10 in~\cite{levy2026lower}) all the way to linear overlap $\kappa \le 0.25\,y$, together with our self-contained $2$-step Range~3 bound and $J = \Theta(n^{1/4})$ conditionally independent disjoint slices, upgrades $n^{1/2-\varepsilon}$ all the way to the sharp order $\Omega(\sqrt{n})$:
+
+\begin{theorem}[Sharp-order $\Omega(\sqrt{n})$ regular induced subgraphs in $\Gtype$]\label{thm:sqrt_n}
+Let $G \sim \Gtype$ satisfy Definition~\ref{def:gtype}.
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Single-slice $o(\sqrt{n})$ threshold (Theorem~2A):}
+  Fix any function $\omega(n) \to \infty$ arbitrarily slowly (assuming without loss of generality by monotonicity of $F(G)$ that $\omega(n) \le \log n$). On a single type slice of width $w = \gamma y^{-1/2}$ with $y = \lceil \sqrt{n}/\omega(n)\rceil$, the inverse-probability-weighted regular-subgraph count satisfies $\E[\widetilde{X}^2 \mid x]/(\E[\widetilde{X} \mid x])^2 = 1 + o(1)$ uniformly on the good-type event $\mathcal{E}_{\mathrm{type}}$ (which holds with probability $1 - \exp(-\Omega(n^{1/2}))$), and consequently $\Prob\bigl(F(G) \ge \sqrt{n}/\omega(n)\bigr) = 1 - o(1)$.
+  \item \textbf{Disjoint-slice sharp $\Omega(\sqrt{n})$ bound with stretched-exponential concentration (Theorem~2B):}
+  Let
+  \begin{equation}\label{eq:cstar_formula}
+    \phi^*(p_0, L) \;:=\; \max_{\gamma > 0}\;\min_{v \in [v_0,\, 1/4]}\left(\ln\gamma - \tfrac{1}{2}\ln(2\pi v) - \frac{L^2\gamma^2}{8v}\right),
+  \end{equation}
+  and for any $\delta > 0$ set $c_\delta(p_0,L) := \exp\!\bigl(\frac{1}{2}(1 + \phi^*(p_0,L) - \delta)\bigr)$.
+  Partitioning $[0,1]$ into $J = \lfloor 1/w \rfloor = \Theta(n^{1/4})$ disjoint slices and applying Paley--Zygmund to the conditionally independent inverse-probability-weighted slice counts yields a constant $q_0 = q_0(p_0,L,\delta) > 0$ such that for all sufficiently large $n$,
+  \begin{equation}\label{eq:thm2_main}
+    \Prob\bigl(F(G) < c_\delta(p_0, L)\sqrt{n}\bigr) \;\le\; \exp\bigl(-q_0\, n^{1/4}\bigr).
+  \end{equation}
+  Moreover, the maximin in~\eqref{eq:cstar_formula} is uniquely attained at the endpoint-equalizing width $\gamma^*(p_0, L) = \frac{1}{L}\sqrt{s_0} \in (\frac{2\sqrt{v_0}}{L}, \frac{1}{L})$ with $s_0 := \frac{4v_0\ln(1/(4v_0))}{1 - 4v_0} \in (0, 1)$ (continuous limit $s_0 \to 1$ as $p_0 \to 1/2^-$), yielding the exact closed-form constant
+  \begin{equation}\label{eq:cstar_closed_form}
+    c_\delta(p_0, L) \;=\; e^{-\delta/2}\left(\frac{2e}{\pi}\right)^{1/4} L^{-1/2}\cdot s_0^{1/4}\exp\!\left(\frac{1 - s_0}{4}\right) \;<\; e^{-\delta/2}\left(\frac{2e}{\pi}\right)^{1/4} L^{-1/2}.
+  \end{equation}
+  Thus $e^{-\delta/2}(2e/\pi)^{1/4} L^{-1/2}$ is the strict $p_0 \to 1/2^-$ upper envelope of $c_\delta(p_0, L)$ for uniform-width slices, while $c_\delta(p_0, L)$ scales exactly as $L^{-1/2}$ for every fixed $p_0$.
+  (Using a slice-adaptive width $\gamma_j = 2\sqrt{v_j}/L$ per slice $B_j$ instead of a single global $\gamma^*$ cancels the local midpoint variance $v_j$ identically and eliminates the factor $s_0^{1/4}\exp((1-s_0)/4)$, lifting $c_\delta(p_0, L)$ all the way to its upper envelope $e^{-\delta/2}(2e/\pi)^{1/4}L^{-1/2}$.)
+  At $\delta = 0.05$, the certified constant $c^*(p_0,L) := c_{0.05}(p_0,L)$ attains $c^*(0.25, 0.25) = 2.23149$ for the clipped linear kernel $W_{0.25}$ ($67.67\%$ of $2\sqrt{e} \approx 3.29744$ and $73.92\%$ of $\Cbox(1/4) \approx 3.01894$), and $c^*(0.25, 0.5) = 1.57790$ at the Dyson--McKay slope $L = 0.5$ ($67.67\%$ of $\sqrt{2e} \approx 2.33164$ and $73.92\%$ of $\Cbox(1/2) \approx 2.13471$; here the $(0.25, 0.50)$ slope-$L=0.5$ benchmark represents a non-linear $0.5$-Lipschitz graphon taking values in $[0.25, 0.75]$, since a linear kernel $p_0 + \alpha(x+y)$ satisfies $p_0 + 2\alpha \le 1 - p_0$, so $\alpha \le 1/4$ at $p_0 = 0.25$).
+\end{enumerate}
+\end{theorem}
+
+Our analysis also yields a striking algebraic cancellation in the two-copy $t=2$ cumulants and clarifies the exact gap between Theorem~\ref{thm:sqrt_n} and Conjecture~1.3 of~\cite{levy2026lower}:
+
+\begin{theorem}[Exact two-copy $1/v_p$-cumulant cancellation and box-ceiling obstruction]\label{thm:cumulant_box}
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Universal $1/v_p$-cancellation:} For homogeneous probability $p \in (0,1)$ and normalized overlap $x = \kappa/y \in (0,1)$, the limiting $O(1)$ two-copy cumulant excess satisfies
+  \begin{equation}\label{eq:cumulant_series}
+    \lim_{y \to \infty}\Bigl(\Delta\E[Q_4] - \tfrac{1}{2}\Delta\E[\Psi_3^2]\Bigr)\Big|_{\kappa = xy} \;=\; -x^2 + 2x^3 + \frac{-52p^2 + 52p - 7}{6p(p-1)}\,x^4 + O(x^5).
+  \end{equation}
+  In particular, the linear $O(x)$ coefficient vanishes identically and all $1/v_p$ dependence cancels identically through order $x^3$ for every $p \in (0,1)$.
+  \item \textbf{Annealed box first moment vs.\ typical-subset uniform-box ceiling and Conjecture~1.3:} Fix any linear kernel $W(x,y) = p_0 + \alpha(x+y)$ ($\alpha = L \le \frac{1-2p_0}{2}$), whose full-graph Gaussian first-moment threshold is $y_{\mathrm{FM}}(\alpha) = \sqrt{e/\alpha}\sqrt{n}$, and consider a uniform slice box $B_j = \{i \in [n] : x_i \in [c_0, c_0+w]\}$ of width $w = \gamma y^{-1/2}$ with local edge variance $v_c := W(c_0,c_0)(1-W(c_0,c_0)) \in [v_0, 1/4]$ (equal to $v_0$ at $c_0 = 0$).
+  The \emph{true annealed first moment} $\E[X_j]$ of the unweighted regular-subgraph count $X_j$ on $B_j$ is dominated by exponentially rare subsets tightly clustered near the box midpoint and has exact threshold
+  \begin{equation}\label{eq:cfm_box_erf}
+    c_{\mathrm{FM,box}}(\gamma; \alpha, v_c) \;=\; \sqrt{\frac{e}{\alpha}\,\operatorname{erf}\!\left(\frac{\alpha\gamma}{2\sqrt{2v_c}}\right)} \;\uparrow\; \sqrt{\frac{e}{\alpha}} \qquad (\gamma \to \infty)
+  \end{equation}
+  (reducing at $c_0 = 0$ to $c_{\mathrm{FM,box}}(\gamma; \alpha) = \sqrt{\frac{e}{\alpha}\operatorname{erf}(\frac{\alpha\gamma}{2\sqrt{2v_0}})}$).
+  By contrast, for \emph{typical (unfiltered) subsets} in the uniform box $x_i \in [c_0, c_0+w]$---governing the geometric-mean (quenched) count $\binom{M_j}{y}\exp\bigl(\E_{S \subseteq B_j}[\ln\Prob(A_S \mid x)]\bigr)$ as well as unfiltered uniform-slice second-moment weights such as $\widetilde{X}_j$---optimizing the slice width $w = \gamma y^{-1/2}$ caps the maximal order at $\Cbox(\alpha)\sqrt{n}$ with
+  \begin{equation}\label{eq:cbox_exact}
+    \Cbox(\alpha) \;=\; \left(\frac{6e}{\pi\alpha^2}\right)^{1/4}, \qquad \frac{\Cbox(\alpha)}{\sqrt{e/\alpha}} \;=\; \left(\frac{6}{\pi e}\right)^{1/4} \;\approx\; 0.91554 \;<\; 1
+  \end{equation}
+  independently of $\alpha$ and $v_c$ (with $v_c$ cancelling identically at the optimal typical-subset width $w^* = 2\sqrt{3 v_c}/(\alpha\sqrt{y})$, i.e.\ $2\sqrt{3 v_0}/(\alpha\sqrt{y})$ at $c_0 = 0$).
+  In particular, for the Dyson--McKay kernel $W_{\mathrm{DM}}(x,y) = \frac{1}{2}(x+y)$ ($\alpha = 1/2$), $\Cbox(1/2) = (24e/\pi)^{1/4} \approx 2.13471 < \sqrt{2e} \approx 2.33164$; for the clipped linear kernel $W_{0.25}(x,y) = \frac{1}{4}+\frac{1}{4}(x+y)$ ($\alpha = 1/4$), $\Cbox(1/4) = (96e/\pi)^{1/4} \approx 3.01894 < 2\sqrt{e} \approx 3.29744$.
+  Moreover, by Rademacher's theorem applied to the $1$D diagonal trace $g(t) := W(t,t) \in [p_0, 1-p_0]$ (which is $2L$-Lipschitz), every graphon in Definition~\ref{def:gtype} satisfies the exact average-slope bound $\bigl|\int_0^1 \frac{1}{2}g'(t)\,dt\bigr| = \frac{1}{2}|W(1,1)-W(0,0)| \le \frac{1-2p_0}{2} < \frac{1}{2}$.
+  Whenever $W$ is $C^1$, symmetry gives $\frac{1}{2}g'(t) = \partial_1 W(t,t)$ and hence $\inf_{t \in [0,1]}|\partial_1 W(t,t)| \le (1-2p_0)/2 < 1/2$ independently of $L$ (whereas for non-smooth Lipschitz kernels such as $W(x,y) = \frac{1}{2} + \frac{1}{4}|x-y|$, $g(t) \equiv \frac{1}{2}$ is constant yet $\partial_1 W(t,t)$ fails to exist anywhere because the diagonal has $2$D Lebesgue measure zero).
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:constants_summary} summarizes the main certified constants across our three theorems.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Summary of certified constants for Theorems~\ref{thm:hyp41_43}--\ref{thm:cumulant_box} across six benchmark $(p_0, L)$ models ($v_0 = p_0(1-p_0)$, $C(p_0) = \frac{4}{p_0(2-p_0)}$, $C_1(p_0) = 3 + \frac{330}{v_0} + 1.2\,C_\Theta(p_0)$, $C_2(p_0,L) = \frac{3L^2}{v_0}$, $\sqrt{2e} \approx 2.33164$; $\gamma^* = \sqrt{s_0}/L$ and $c^*(p_0,L)$ are evaluated from the exact closed-form~\eqref{eq:cstar_closed_form}, with the numerical audit grid agreeing to within $1.4\times 10^{-4}$ for $c^*$ and $6\times 10^{-4}$ for $\gamma^*$). For the clipped linear kernel $W_{0.25}$ ($p_0=0.25, L=0.25$), $c^*(0.25,0.25)=2.23149$ reaches $67.67\%$ of its true threshold $2\sqrt{e}\approx 3.29744$ ($73.92\%$ of $\Cbox(1/4)\approx 3.01894$ and $95.70\%$ of $\sqrt{2e}$). (The $(0.25, 0.50)$ slope-$L=0.5$ benchmark represents a non-linear $0.5$-Lipschitz graphon taking values in $[0.25, 0.75]$, since a linear kernel $p_0+\alpha(x+y)$ satisfies $p_0+2\alpha \le 1-p_0$, so $\alpha \le 1/4$ at $p_0=0.25$.)}
+\label{tab:constants_summary}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Benchmark Model & $(p_0, L)$ & Hyp.~4.1 $C(p_0)$ & Hyp.~4.3 $C_1$ & Hyp.~4.3 $C_2$ & $\gamma^*$ & $c^*(p_0,L)$ & $\%$ of $\sqrt{2e}$ \\
+\midrule
+Clipped linear $W_{0.25}$ & $(0.25, 0.25)$ & $9.1429$ & $1764.20$ & $1.000$ & $3.7160$ & $\mathbf{2.23149}$ & $95.70\%$ \\
+Slope $L=0.5$ benchmark & $(0.25, 0.50)$ & $9.1429$ & $1764.20$ & $4.000$ & $1.8580$ & $\mathbf{1.57790}$ & $67.67\%$ \\
+General Lipschitz & $(0.25, 1.00)$ & $9.1429$ & $1764.20$ & $16.000$ & $0.9290$ & $\mathbf{1.11574}$ & $47.85\%$ \\
+Small density & $(0.10, 0.50)$ & $21.0526$ & $3709.91$ & $8.333$ & $1.5162$ & $\mathbf{1.53192}$ & $65.70\%$ \\
+Near-symmetric & $(0.40, 0.50)$ & $6.2500$ & $1378.41$ & $3.125$ & $1.9796$ & $\mathbf{1.58190}$ & $67.84\%$ \\
+Steep Lipschitz & $(0.25, 2.00)$ & $9.1429$ & $1764.20$ & $64.000$ & $0.4645$ & $\mathbf{0.78895}$ & $33.84\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Paper organization.}
+Section~\ref{sec:hyp41} proves Theorem~\ref{thm:hyp41_43}(1) (Hypothesis~4.1).
+Section~\ref{sec:hyp43} proves Theorem~\ref{thm:hyp41_43}(2) (Hypothesis~4.3 up to $\kappa \le 0.25\,y$) and Theorem~\ref{thm:cumulant_box}(1).
+Section~\ref{sec:sqrt_n} proves Theorem~\ref{thm:sqrt_n} (self-contained $2$-step Range~3 bound, single-slice $o(\sqrt{n})$, and disjoint-slice $\Omega(\sqrt{n})$) together with Theorem~\ref{thm:cumulant_box}(2) and a candid diagnosis of Conjecture~1.3.
+Section~\ref{sec:audits} presents exact finite enumerations, empirical audits, and Figures~\ref{fig:llt_poisson}--\ref{fig:range3_cstar}.
+Section~\ref{sec:discussion} discusses open problems and summarizes our machine-checked Lean~4 verification of the key auxiliary identities.
+
+%======================================================================
+\section{Proof of Hypothesis 4.1 ($\mathrm{LLT}(w,y)$)}\label{sec:hyp41}
+%======================================================================
+
+Fix a vertex subset $S \subseteq B$ of size $|S| = y$, its symmetric edge-probability matrix $P = (p_{uv})_{u,v \in S}$ ($p_{uv} = W(x_u,x_v) \in [p_0, 1-p_0]$ for $u \neq v$, $p_{uu} = 0$), and an integer target degree $t$ with $2 \mid y t$ and $|t - \bar{\mu}_S| \le \delta_1 y$, where $\mu_u(S) := \sum_{v \in S \setminus \{u\}} p_{uv}$ and $\bar{\mu}_S := y^{-1}\sum_{u \in S}\mu_u(S)$.
+By the Lipschitz condition on $B$ (diameter $w$), every $u, v \in S$ satisfy $|p_{uv} - p_c| \le 2Lw$, where $p_c := W(c_0,c_0) \in [p_0, 1-p_0]$, and hence $|\mu_u(S) - \bar{\mu}_S| \le Lw y$.
+
+\subsection{Exact Inhomogeneous Tilting, Banach Contraction, and Polyak--\L ojasiewicz Bound}\label{sec:tilting1}
+
+For any tilting vector $\eta \in \R^S$, define the log-partition functional
+\begin{equation}\label{eq:lambda_S}
+  \Lambda_S(\eta) \;:=\; \sum_{\{u,v\} \subset S} \ln\bigl(1 - p_{uv} + p_{uv} e^{-\eta_u - \eta_v}\bigr) \;+\; t\sum_{u \in S} \eta_u.
+\end{equation}
+Differentiating~\eqref{eq:lambda_S} yields
+\begin{equation}\label{eq:grad_hess_lambda}
+  \frac{\partial \Lambda_S}{\partial \eta_u}(\eta) \;=\; t - \sum_{v \in S \setminus \{u\}} \tilde{p}_{uv}(\eta), \qquad
+  \nabla^2 \Lambda_S(\eta) \;=\; A_S\bigl(\widetilde{P}(\eta)\bigr),
+\end{equation}
+where $\tilde{p}_{uv}(\eta) := \frac{p_{uv} e^{-\eta_u-\eta_v}}{1-p_{uv}+p_{uv}e^{-\eta_u-\eta_v}}$.
+For every $y \ge 3$ and any $\tilde{v}_{\min} > 0$ with $\tilde{p}_{uv}(1-\tilde{p}_{uv}) \ge \tilde{v}_{\min}$, every $z \in \R^S$ satisfies
+\begin{equation}\label{eq:strong_convex_lb}
+  z^\top A_S(\widetilde{P}) z \;=\; \sum_{\{u,v\} \subset S} \tilde{p}_{uv}(1-\tilde{p}_{uv})(z_u + z_v)^2 \;\ge\; \tilde{v}_{\min}\Bigl((y-2)\|z\|_2^2 + \Bigl(\sum_{u \in S} z_u\Bigr)^2\Bigr) \;\ge\; \tilde{v}_{\min}(y-2)\|z\|_2^2.
+\end{equation}
+Thus $\Lambda_S$ is strictly convex on $\R^S$ and strongly convex with modulus $\tilde{v}_{\min}(y-2)$ on any compact ball where $\tilde{p}_{uv} \in [\frac{1}{2}p_0, 1-\frac{1}{2}p_0]$.
+
+\begin{lemma}[Frozen-Jacobian Banach contraction, tilting sign, and PL quadratic bound]\label{lem:banach_tilt}
+Assume $y \ge 6$ and $Lw + |t - \bar{\mu}_S|/y \le \delta_1(p_0)$ with $\delta_1(p_0) > 0$ sufficiently small.
+Let $A_0 := A_S(P)$ and $g_0 := \nabla \Lambda_S(0) = (t - \mu_u(S))_{u \in S}$.
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Existence and $\ell_\infty$ control:} The frozen-Jacobian operator $T(\eta) := \eta - A_0^{-1}\nabla\Lambda_S(\eta)$ is a strict contraction on the $\ell_\infty$-ball $B_\infty(0, R)$ of radius $R := 2\|A_0^{-1}g_0\|_\infty$ with contraction factor $q_{\mathrm{B}} \le \frac{2}{3\sqrt{3}}(y-1)\|A_0^{-1}\|_\infty R \le 1/2$.
+  Its unique fixed point $\eta^*$ solves $\nabla\Lambda_S(\eta^*) = 0$, satisfies $\|\eta^*\|_\infty \le R \le C_0(p_0)(Lw + |t-\bar{\mu}_S|/y)$, and keeps every tilted edge probability in $[\frac{1}{2}p_0, 1-\frac{1}{2}p_0]$.
+  \item \textbf{Exact tilting identity and nonnegativity:} Under the tilted independent-edge measure $\Prob_{\widetilde{P}}$ with edge probabilities $\tilde{p}_{uv} := \tilde{p}_{uv}(\eta^*)$, every $t$-regular graph $H$ on $S$ carries identical tilt weight, giving
+  \begin{equation}\label{eq:exact_tilt_id}
+    \Prob_P(A_{S,t} \mid x) \;=\; e^{\Lambda_S(\eta^*)}\,\Prob_{\widetilde{P}}(A_{S,t} \mid x) \;=\; e^{-\Phi_{\mathrm{cost}}(\eta^*)}\,\Prob_{\widetilde{P}}(A_{S,t} \mid x),
+  \end{equation}
+  where $\Phi_{\mathrm{cost}}(\eta^*) := -\Lambda_S(\eta^*) \ge -\Lambda_S(0) = 0$ by global optimality of $\eta^*$.
+  \item \textbf{Non-asymptotic Polyak--\L ojasiewicz upper bound:} Let $\tilde{v}_{\min} := \min_{\{u,v\} \subset S}\min\{p_{uv}(1-p_{uv}), \tilde{p}_{uv}(1-\tilde{p}_{uv})\} \ge \frac{1}{2}p_0(1-\frac{1}{2}p_0)$. Then
+  \begin{equation}\label{eq:pl_quad_ub}
+    0 \;\le\; \Phi_{\mathrm{cost}}(\eta^*) \;\le\; \frac{1}{2\tilde{v}_{\min}(y-2)}\sum_{u \in S}\bigl(t - \mu_u(S)\bigr)^2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(a), let $v_{\min} := \min_{e} p_e(1-p_e) \ge v_0$.
+The diagonal entries of $A_0$ satisfy $(A_0)_{uu} \ge (y-1)v_{\min}$, the off-diagonal entries satisfy $0 \le (A_0)_{uv} \le 1/4$, and $\lambda_{\min}(A_0) \ge v_{\min}(y-2)$ by~\eqref{eq:strong_convex_lb}.
+Applying Lemma~4.9(b) of Isaev and McKay~\cite{isaev2018complex} to $A_0$ with diagonal $D_0 = \mathrm{diag}(A_0)$, off-diagonal ratio $r_0 = \frac{y}{4v_{\min}(y-1)}$, and spectral gap $\gamma_0 = \frac{4v_{\min}(y-2)}{y-1}$ gives
+\[
+  \|A_0^{-1}\|_\infty \;\le\; \frac{r_0 + \gamma_0}{\gamma_0 \min_u (A_0)_{uu}} \;=\; O_{p_0}(y^{-1}).
+\]
+Since $\|g_0\|_\infty \le |t-\bar{\mu}_S| + Lwy$, we obtain $R = 2\|A_0^{-1}g_0\|_\infty = O_{p_0}(Lw + |t-\bar{\mu}_S|/y)$.
+On $B_\infty(0, R)$, differentiating $v(s) = \tilde{p}(s)(1-\tilde{p}(s))$ gives $|v'(s)| = |\tilde{p}(1-\tilde{p})(1-2\tilde{p})| \le \frac{1}{6\sqrt{3}}$, and since $s_{uv} = \eta_u + \eta_v$ has $|s_{uv}| \le 2R$, every entry of $A_S(\widetilde{P}(\eta)) - A_0$ is bounded by $\frac{1}{3\sqrt{3}}R$ off-diagonal and $\frac{y-1}{3\sqrt{3}}R$ on the diagonal.
+Hence
+\[
+  \|I - A_0^{-1}\nabla^2\Lambda_S(\eta)\|_\infty \;\le\; \|A_0^{-1}\|_\infty \cdot \frac{2(y-1)}{3\sqrt{3}} R \;=:\; q_{\mathrm{B}}.
+\]
+For $\delta_1(p_0)$ sufficiently small, $q_{\mathrm{B}} < 1/2$, so $T(B_\infty(0,R)) \subseteq B_\infty(0,R)$ (as $\|T(\eta)\|_\infty \le \|T(0)\|_\infty + q_{\mathrm{B}}R = R/2 + q_{\mathrm{B}}R \le R$) and Banach's fixed-point theorem yields a unique solution $\eta^* \in B_\infty(0,R)$.
+Moreover, $|\eta^*_u + \eta^*_v| \le 2R$ keeps $\tilde{p}_{uv} \in [\frac{1}{2}p_0, 1-\frac{1}{2}p_0]$ for $\delta_1(p_0)$ small.
+
+For part~(b), for any graph $H$ on $S$ with degree sequence $(d_H(u))_{u\in S}$,
+\[
+  \frac{\Prob_P(H)}{\Prob_{\widetilde{P}}(H)} \;=\; \prod_{\{u,v\} \subset S}\bigl(1 - p_{uv} + p_{uv} e^{-\eta_u^*-\eta_v^*}\bigr)\cdot \prod_{u \in S} e^{\eta_u^* d_H(u)}.
+\]
+When $H$ is $t$-regular ($d_H(u) = t$ for all $u \in S$), the right-hand side equals $e^{\Lambda_S(\eta^*)}$ independently of $H$, proving~\eqref{eq:exact_tilt_id}.
+Because $\Lambda_S$ is strictly convex and $\nabla\Lambda_S(\eta^*) = 0$, $\eta^*$ is the unique global minimizer of $\Lambda_S$, so $\Lambda_S(\eta^*) \le \Lambda_S(0) = 0$ and $\Phi_{\mathrm{cost}}(\eta^*) = -\Lambda_S(\eta^*) \ge 0$.
+
+For part~(c), along the line segment $\eta(\tau) = \tau\eta^*$ ($\tau \in [0,1]$), $\tilde{p}_{uv}(\eta(\tau))$ is monotone in $\tau$, so $\tilde{p}_{uv}(\eta(\tau))(1-\tilde{p}_{uv}(\eta(\tau))) \ge \tilde{v}_{\min}$ for every $\tau \in [0,1]$.
+By~\eqref{eq:strong_convex_lb}, $\nabla^2\Lambda_S(\eta(\tau)) \succeq \mu I_y$ with $\mu := \tilde{v}_{\min}(y-2)$.
+By Taylor's theorem with integral remainder,
+\[
+  \Lambda_S(\eta^*) \;\ge\; \Lambda_S(0) + g_0^\top \eta^* + \frac{\mu}{2}\|\eta^*\|_2^2 \;\ge\; \min_{z \in \R^S}\Bigl(g_0^\top z + \frac{\mu}{2}\|z\|_2^2\Bigr) \;=\; -\frac{1}{2\mu}\|g_0\|_2^2.
+\]
+Negating yields~\eqref{eq:pl_quad_ub}.
+\end{proof}
+
+\subsection{Verbatim Isaev--McKay Theorem~4.4 Audit on the Tilted Integral}\label{sec:im_thm44}
+
+By Cauchy's integral formula on $\T^y = [-\pi,\pi]^y$, the tilted regularity probability equals
+\begin{equation}\label{eq:fourier_1copy}
+  \Prob_{\widetilde{P}}(A_{S,t} \mid x) \;=\; (2\pi)^{-y}\int_{[-\pi,\pi]^y} \Phi_{\widetilde{P}}(\theta)\, d\theta,
+\end{equation}
+where, using $\sum_{v \neq u}\tilde{p}_{uv} = t$ to center each edge factor identically,
+\begin{equation}\label{eq:phi_1copy}
+  \Phi_{\widetilde{P}}(\theta) \;:=\; \prod_{\{u,v\} \subset S} \psi_{\tilde{p}_{uv}}(\theta_u + \theta_v), \qquad
+  \psi_p(z) \;:=\; (1-p)e^{-ipz} + p e^{i(1-p)z}.
+\end{equation}
+Because $2 \mid y t$, shifting $\theta \mapsto \theta + \pi\one_S$ multiplies every edge factor $e^{i(\theta_u+\theta_v)}$ by $e^{2\pi i} = 1$ and the total degree factor $e^{-it\sum_{u\in S}\theta_u}$ by $e^{-i\pi yt} = 1$.
+Thus $\Phi_{\widetilde{P}}(\theta + \pi\one_S) = \Phi_{\widetilde{P}}(\theta)$ identically on $\T^y$, giving two identical saddle peaks at $\theta = 0$ and $\theta = \pi\one_S$.
+
+For $|z| \le 1/2$ and any $p \in (0,1)$, expanding the centered Bernoulli cumulant generating function (noting carefully that $(iz)^3 = -iz^3$) gives
+\begin{equation}\label{eq:cumulant_expand}
+  \ln \psi_p(z) \;=\; -\frac{v_p}{2} z^2 \;-\; i\frac{v_p(1-2p)}{6} z^3 \;+\; \frac{v_p(1-6v_p)}{24} z^4 \;+\; R_5(p,z),
+\end{equation}
+where, writing $a := \ln\frac{p}{1-p} \in \R$, the second derivative $(\ln\psi_p)''(w) = -\frac{1}{4\cosh^2((iw+a)/2)}$ is analytic on $|w| < \pi$ and obeys $|(\ln\psi_p)''(w)| \le \frac{1}{4\cos^2(1)} < 0.857$ on $|w| = 2$ uniformly over all $p \in (0, 1)$; Cauchy's integral estimate on $|w| = 2$ then yields $|R_5(p,z)| \le \frac{0.857}{20\cdot 2^3(1 - 1/4)}|z|^5 < 0.008\,|z|^5$ uniformly over all $p \in (0,1)$ and $|z| \le 1/2$ (empirically $\le 0.001082\,|z|^5$).
+Near $\theta = 0$, define the local box $\Omega_0 := [-\rho_{\mathrm{box}}, \rho_{\mathrm{box}}]^y$ with $\rho_{\mathrm{box}} := (\log y)/\sqrt{y}$.
+On $\Omega_0$, set $A_{\mathrm{IM}} := \frac{1}{2}\widetilde{A}_S = \frac{1}{2}A_S(\widetilde{P})$ so that $\sum_{\{u,v\}\subset S} \frac{\tilde{v}_{uv}}{2}(\theta_u+\theta_v)^2 = \theta^\top A_{\mathrm{IM}}\theta$ and the Gaussian covariance is $\Sigma_{\mathrm{IM}} := (2A_{\mathrm{IM}})^{-1} = \widetilde{A}_S^{-1}$.
+Writing $z_{uv} := \theta_u + \theta_v$, we decompose $\ln\Phi_{\widetilde{P}}(\theta) = -\theta^\top A_{\mathrm{IM}}\theta + f(\theta) + h(\theta)$, where
+\begin{equation}\label{eq:f_h_decomp}
+  f(\theta) \;:=\; \sum_{\{u,v\} \subset S}\left(-i\frac{\tilde{\kappa}_{3,uv}}{6}z_{uv}^3 + \frac{\tilde{\kappa}_{4,uv}}{24}z_{uv}^4\right), \qquad
+  h(\theta) \;:=\; \sum_{\{u,v\} \subset S} R_5(\tilde{p}_{uv}, z_{uv}),
+\end{equation}
+with $\tilde{\kappa}_{3,uv} = \tilde{v}_{uv}(1-2\tilde{p}_{uv})$ and $\tilde{\kappa}_{4,uv} = \tilde{v}_{uv}(1-6\tilde{v}_{uv})$.
+Notice that on $\Omega_0$, $|z_{uv}| \le 2\rho_{\mathrm{box}} = 2(\log y)/\sqrt{y}$, so
+\[
+  \sup_{\theta \in \Omega_0} |h(\theta)| \;\le\; \binom{y}{2}\cdot 0.008\cdot (2\rho_{\mathrm{box}})^5 \;=\; O\bigl((\log y)^5 y^{-1/2}\bigr).
+\]
+
+\begin{proposition}[Verbatim verification of Isaev--McKay {\cite[Theorem~4.4]{isaev2018complex}}]\label{prop:im_thm44}
+Let $T$ be the real matrix satisfying $T^\top A_{\mathrm{IM}} T = I_y$ supplied by~\cite[Lemma~4.9(d)]{isaev2018complex} (explicitly $T = D^{-1/2}(D^{-1/2}A_{\mathrm{IM}}D^{-1/2})^{-1/2}$ for $D = \operatorname{diag}(A_{\mathrm{IM}})$), and set $g(\theta) := \RePart f(\theta) = \sum_{\{u,v\}\subset S}\frac{\tilde{\kappa}_{4,uv}}{24}z_{uv}^4$.
+Then for all sufficiently large $y$, the quadruple $(A_{\mathrm{IM}}, T, \Omega_0, f, g)$ satisfies all four numbered hypotheses (a)--(d) of Isaev and McKay~\cite[Theorem~4.4]{isaev2018complex} (with Remark~4.5 and Lemma~4.9):
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Domain radii via Remark~4.5 and Lemma~4.9:}
+  Applying~\cite[Lemma~4.9(d)]{isaev2018complex} to $A_{\mathrm{IM}}$ gives $\|T\|_1, \|T\|_\infty \le C_T(p_0)\,y^{-1/2}$ and $\|T^{-1}\|_\infty \le C_T'(p_0)\,y^{1/2}$ (with $U_y(\rho_1) \subseteq T^{-1}(\Omega_0) \subseteq U_y(\rho_2)$ for $\rho_1 := \rho_{\mathrm{box}}/\|T\|_\infty = \Theta(\log y)$ and $\rho_2 := \rho_{\mathrm{box}}\|T^{-1}\|_\infty = \Theta(\log y)$).
+  Thus $c_1(\log y)^{1/2+\varepsilon} \le \rho_1 \le \rho_2$ holds with $\varepsilon = 1/4$ and arbitrary $c_1 > 0$ (since $\rho_1 = \Theta(\log y) \gg c_1(\log y)^{3/4}$).
+  \item \textbf{Gradient and Hessian of $f$ on $T(U_y(\rho_1)) \subseteq \Omega_0$:}
+  Every coordinate derivative satisfies $|f_j(\theta)| \le (y-1)(O(\rho_{\mathrm{box}}^2) + O(\rho_{\mathrm{box}}^3)) = O((\log y)^2)$ and $\|H(f)(\theta)\|_\infty = O((\log y)\sqrt{y})$.
+  Hence
+  \[
+    \max\Bigl\{2\rho_1\|T\|_1\max_j|f_j|,\; 4\rho_1^2\|T\|_1\|T\|_\infty\|H(f)\|_\infty\Bigr\} \;=\; O\bigl((\log y)^3 y^{-1/2}\bigr) \;=\; \phi_1 y^{-1/3}
+  \]
+  with $\phi_1 = O((\log y)^3 y^{-1/6}) \to 0$ (clearing $\phi_1 y^{-1/3} \le 2/3$).
+  \item \textbf{Real dominating polynomial $g = \RePart f$ on $T(U_y(\rho_2))$:}
+  Since $\RePart f \equiv g$ everywhere on $\R^y$, condition (c) holds with zero gap $\E[g - \RePart f] = \Var(g) - \Var(\RePart f) = 0$, while on $T(U_y(\rho_2))$ we have $|z_{uv}| \le 2\|T\|_\infty \rho_2 = O((\log y)/\sqrt{y})$ and $|g_j| = O((\log y)^3 y^{-1/2})$, so $2\rho_2\|T\|_1\max_j|g_j| = O((\log y)^4 y^{-1}) \le (2\phi_2)^{3/2}y^{-1/2}$ with $\phi_2 = O((\log y)^{8/3} y^{-1/3}) \to 0$.
+  \item \textbf{Global polynomial-exponential growth on $\R^y$:}
+  Since $f$ and $g$ are degree-$4$ polynomials with $O(y^2)$ terms of $O(1)$ coefficients and $\sum_{\{u,v\}} z_{uv}^2 \le \frac{2}{\tilde{v}_{\min}}\theta^\top A_{\mathrm{IM}}\theta$, Cauchy--Schwarz and $u^2 \le 4e^{u/2}$ yield $|f(\theta)|, |g(\theta)| \le y^{c_3}\exp(c_2\,\theta^\top A_{\mathrm{IM}}\theta / y)$ on all of $\R^y$ (with $c_2 = 1, c_3 = 3$).
+\end{enumerate}
+Consequently, writing $X \sim \mathcal{N}(0, \Sigma_{\mathrm{IM}})$ ($\Sigma_{\mathrm{IM}} = \widetilde{A}_S^{-1}$), $Q_4 := \RePart f(X)$, and $\Psi_3 := \ImPart f(X)$, we obtain
+\begin{equation}\label{eq:im_peak_eval}
+  \int_{\Omega_0} \Phi_{\widetilde{P}}(\theta)\, d\theta \;=\; \bigl(1 + O((\log y)^9 y^{-1/2})\bigr)\,\pi^{y/2}(\det A_{\mathrm{IM}})^{-1/2}\,\exp\!\Bigl(\E[Q_4] - \tfrac{1}{2}\E[\Psi_3^2]\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+All four hypotheses (a)--(d) of~\cite[Theorem~4.4]{isaev2018complex} are verified above.
+Define the complex pseudovariance $\mathbb{V}[Z] := \E[(Z - \E[Z])^2]$ (matching~\cite{isaev2018complex}).
+Applying Theorem~4.4 of~\cite{isaev2018complex} (together with the remainder bound $|e^{h(\theta)} - 1| \le \sup_{\Omega_0}|e^{h} - 1|$ on $\Omega_0$) yields
+\[
+  \int_{\Omega_0}\Phi_{\widetilde{P}}(\theta)\,d\theta
+  \;=\; (1 + K)\,\pi^{y/2}(\det A_{\mathrm{IM}})^{-1/2}\exp\bigl(\E[f(X)] + \tfrac{1}{2}\mathbb{V}[f(X)]\bigr),
+\]
+where (since $\E[g - \RePart f] = 0$, $\Var(g) - \Var(\RePart f) = 0$, and $\Var(\ImPart f(X)) = \E[\Psi_3^2] = O_{p_0}(1)$ so $e^{\frac{1}{2}\Var(\ImPart f(X))} = O_{p_0}(1)$) the multiplicative error satisfies
+\[
+  |K| \;\le\; O_{p_0}\!\Bigl(\phi_1^3 + \phi_2^3 + \sup_{\Omega_0}|e^{h} - 1| + e^{-\rho_1^2/2}\Bigr)
+  \;=\; O_{p_0}\bigl((\log y)^9 y^{-1/2}\bigr),
+\]
+since $\phi_1^3 = O((\log y)^9 y^{-1/2})$ dominates $\phi_2^3 = O((\log y)^8 y^{-1})$, $\sup_{\Omega_0}|e^{h} - 1| = O(\sup_{\Omega_0}|h|) = O((\log y)^5 y^{-1/2})$, and $e^{-\rho_1^2/2} = e^{-\Omega((\log y)^2)}$.
+Moreover, $\E[f(X)] + \frac{1}{2}\mathbb{V}[f(X)] = \E[Q_4] - \frac{1}{2}\E[\Psi_3^2] + O(y^{-1})$ because $\Psi_3(X)$ is an odd polynomial of the centered Gaussian $X$ (so $\E[\Psi_3] = 0$ and $\operatorname{Cov}(Q_4, \Psi_3) = 0$ by parity), $\mathbb{V}[i\Psi_3] = -\Var(\Psi_3) = -\E[\Psi_3^2]$, and $\Var(Q_4) = O(y^{-1})$ by Wick's theorem, yielding~\eqref{eq:im_peak_eval}.
+Since $\det A_{\mathrm{IM}} = 2^{-y}\det \widetilde{A}_S$, dividing by $(2\pi)^y$ and multiplying by $2$ for the two identical peaks $\Omega_0$ and $\Omega_\pi := \Omega_0 + \pi\one_S$ yields the main term in~\eqref{eq:thm1_llt_asym}.
+For homogeneous $p$, direct Wick evaluation gives $\E[Q_4] \to -\frac{6p^2-6p+1}{4p(p-1)}$ and $\E[\Psi_3^2] \to -\frac{2(2p-1)^2}{3p(p-1)}$, so $\E[Q_4] - \frac{1}{2}\E[\Psi_3^2] \to \frac{-2p^2+2p+1}{12p(p-1)} = -\frac{1}{12v_p} - \frac{1}{6}$, which combined with $\det \widetilde{A}_S = v_p^y (y-2)^{y-1}\cdot 2(y-1) \sim 2 e^{-2} v_p^y y^y$ gives $\Prob(A_{S,t}) \sim \sqrt{2}\exp\!\bigl(\frac{5}{6} - \frac{1}{12v_p}\bigr)(2\pi v_p y)^{-y/2}$; dividing by the product of $y$ independent binomial point probabilities $\bigl[\binom{y-1}{t}p^t(1-p)^{y-1-t}\bigr]^y \sim \exp\!\bigl(\frac{7}{12} - \frac{1}{12v_p}\bigr)(2\pi v_p y)^{-y/2}$ cancels $-\frac{1}{12v_p}$ identically and reproduces McKay and Wormald's~\cite{mckay1990asymptotic} exact constant $\sqrt{2}\,e^{5/6 - 7/12} = \sqrt{2}\,e^{1/4}$ for every $p \in (0,1)$.
+For inhomogeneous $\widetilde{P}$ across the entire regime $|t - \bar{\mu}_S| \le \delta_1 y$, writing $\eta^* = \bar{\eta}\one_S + \eta'$ with constant shift $\bar{\eta} = O_{p_0}(|t-\bar{\mu}_S|/y)$ and fluctuation $\|\eta'\|_\infty = O_{p_0}(Lw)$ shows that $|\tilde{p}_{uv} - \bar{p}_{\mathrm{tilt}}| = O_{p_0}(Lw)$ and $|\tilde{v}_{uv} - \bar{v}_S| = O_{p_0}(Lw)$ uniformly over $\{u,v\} \subset S$ around the average tilted variance $\bar{v}_S$.
+Hence $\widetilde{A}_S = \bar{v}_S A_S^{\mathrm{hom}}(I_y + O_{p_0}(Lw))$ in operator norm, $\Sigma_{\mathrm{IM}} = \bar{v}_S^{-1}(A_S^{\mathrm{hom}})^{-1}(1 + O_{p_0}(Lw))$ entrywise on diagonal and off-diagonal blocks, and multi-linear continuity of the quartic and cubic-squared Wick contractions immediately yields $\E[Q_4] - \frac{1}{2}\E[\Psi_3^2] = -\frac{1}{12\bar{v}_S} - \frac{1}{6} + O_{p_0}(Lw + y^{-1})$.
+\end{proof}
+
+\subsection{Three-Region Exact-Matrix Torus Tail and Verbatim Closure of Hypothesis~4.1}\label{sec:tail1}
+
+To seal the exterior region $\T^y \setminus (\Omega_0 \cup \Omega_\pi)$ without incurring any $(\bar{v}_S/\tilde{v}_{\min})^{y/2}$ inlier mismatch, we retain the \emph{exact} tilted edge variances $\tilde{v}_{uv} = \tilde{p}_{uv}(1-\tilde{p}_{uv})$ in the modulus bound:
+\begin{align}
+  |\psi_p(z)|^2 &\;=\; 1 - 2v_p(1 - \cos z) \;\le\; \exp\bigl(-2v_p(1-\cos z)\bigr) \notag \\
+  &\;\implies\; \bigl|\Phi_{\widetilde{P}}(\theta)\bigr| \;\le\; \exp\!\Bigl(-\sum_{\{u,v\} \subset S}\tilde{v}_{uv}\bigl(1 - \cos(\theta_u+\theta_v)\bigr)\Bigr). \label{eq:mod_bound_1copy}
+\end{align}
+On the homogeneous lower-bound sum $Q_S(\theta) := \sum_{\{u,v\}\subset S}(1 - \cos(\theta_u + \theta_v))$, expanding $\cos(\theta_u+\theta_v) = \cos\theta_u\cos\theta_v - \sin\theta_u\sin\theta_v$ yields the exact $s=2$ Cosine-Sum identity
+\begin{equation}\label{eq:cos_sum_exact}
+  Q_S(\theta) \;=\; \frac{1}{2}\Bigl(y^2 - C_S(\theta)^2 + S_S(\theta)^2\Bigr) - \sum_{u \in S}\sin^2\theta_u \;\ge\; \frac{1}{2}\bigl(y^2 - C_S(\theta)^2\bigr) - y,
+\end{equation}
+where $C_S(\theta) := \sum_{u \in S}\cos\theta_u$ and $S_S(\theta) := \sum_{u \in S}\sin\theta_u$.
+Set the explicit scales
+\[
+  \rho_0 := \min\bigl(0.25,\, \sqrt{\tilde{v}_{\min}}\bigr), \qquad
+  \rho_{\mathrm{tiny}} := 0.05\,\tilde{v}_{\min}\rho_0, \qquad
+  \eta_0 := \frac{0.01\,\tilde{v}_{\min}\rho_0^2}{\ln(100/(\tilde{v}_{\min}\rho_0^2))}, \qquad
+  \delta_0 := 0.4\,\eta_0\rho_{\mathrm{tiny}}^2,
+\]
+along with $\rho_{\mathrm{small}} := \frac{10}{\sqrt{\tilde{v}_{\min}}}\sqrt{\frac{\log y}{y}}$, $\rho_{\mathrm{box}} := \frac{\log y}{\sqrt{y}}$, and $c_4 := \frac{1}{10}\tilde{v}_{\min}(y-2)$.
+We partition $\T^y \setminus (\Omega_0 \cup \Omega_\pi)$ into three regions:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Region~A (Macroscopic dispersion):} $|C_S(\theta)| \le (1 - \delta_0)y$.
+  By~\eqref{eq:mod_bound_1copy} and~\eqref{eq:cos_sum_exact}, $|\Phi_{\widetilde{P}}(\theta)| \le \exp(-\tilde{v}_{\min}Q_S(\theta)) \le \exp(-\tilde{v}_{\min}(\frac{\delta_0}{2}y^2 - y)) = e^{-\Omega_{p_0}(y^2)}$, which is super-exponentially smaller than the peak integral $\Theta(\pi^{y/2}(\det A_{\mathrm{IM}})^{-1/2}) = e^{-O(y\ln y)}$.
+  \item \emph{Region~B (Big outliers):} $|C_S(\theta)| > (1-\delta_0)y$ and, after shifting by $\pi\one_S$ if necessary so that $C_S(\theta) > (1-\delta_0)y$, $\max_{u \in S}|\theta_u| > \rho_0$.
+  Partition $S = B_{\mathrm{big}} \sqcup M_{\mathrm{rest}} \sqcup B_{\mathrm{tiny}}$, where $B_{\mathrm{big}} := \{u : |\theta_u| > \rho_0\}$ ($m_{\mathrm{big}} := |B_{\mathrm{big}}| \ge 1$), $B_{\mathrm{tiny}} := \{u : |\theta_u| \le \rho_{\mathrm{tiny}}\}$, and $M_{\mathrm{rest}} := \{u : \rho_{\mathrm{tiny}} < |\theta_u| \le \rho_0\}$ ($m_{\mathrm{rest}} := |M_{\mathrm{rest}}|$).
+  Since $\sum_{u \in S}(1-\cos\theta_u) = y - C_S(\theta) < \delta_0 y$ and $1 - \cos\rho_{\mathrm{tiny}} \ge 0.49\,\rho_{\mathrm{tiny}}^2$, Markov's inequality yields $m_{\mathrm{big}} + m_{\mathrm{rest}} \le \frac{\delta_0}{0.49\,\rho_{\mathrm{tiny}}^2} y < \eta_0 y$, whence $|B_{\mathrm{tiny}}| \ge (1-\eta_0)y \ge 0.9\,y$.
+  Every edge in $B_{\mathrm{big}} \times B_{\mathrm{tiny}}$ satisfies $\mathrm{dist}(\theta_u+\theta_v, 2\pi\Z) \ge 0.95\,\rho_0$ and hence $1 - \cos(\theta_u+\theta_v) \ge 0.44\,\rho_0^2$, contributing at least $0.44(1-\eta_0)\tilde{v}_{\min}\rho_0^2 m_{\mathrm{big}} y \ge 0.36\,\tilde{v}_{\min}\rho_0^2 m_{\mathrm{big}} y$ to the exponent of~\eqref{eq:mod_bound_1copy}.
+  On $S' := S \setminus B_{\mathrm{big}}$ (size $y - m_{\mathrm{big}} \ge (1-\eta_0)y$), let $A_{\mathrm{IM}}(S')$ denote the \emph{induced-subgraph} quadratic form on $\binom{S'}{2}$ (distinct from the principal submatrix $A_{\mathrm{IM}}|_{S'}$), and bound $1 - \cos z_{uv} \ge \frac{z_{uv}^2}{2} - \frac{z_{uv}^4}{24}$ with $z_{uv}^4 \le 8(\theta_u^4 + \theta_v^4)$: each vertex $u \in S'$ carries quartic weight $\frac{1}{3}\sum_{v \in S'\setminus\{u\}}\tilde{v}_{uv}\theta_u^4 \le \frac{y}{12}\theta_u^4$, which is at most $\frac{y\rho_{\mathrm{tiny}}^2}{12}\theta_u^2$ on $B_{\mathrm{tiny}}$ and at most $\frac{y\rho_0^2}{12}\theta_u^2 \le \frac{\tilde{v}_{\min} y}{12}\theta_u^2 \le c_4\theta_u^2$ on $M_{\mathrm{rest}}$ (since $\rho_0 \le \sqrt{\tilde{v}_{\min}}$).
+  By~\eqref{eq:strong_convex_lb} applied directly to the induced subgraph on $S'$, $\lambda_{\min}(A_{\mathrm{IM}}(S')) \ge \frac{1}{2}\tilde{v}_{\min}(y - m_{\mathrm{big}} - 2) \ge 0.4\,\tilde{v}_{\min} y$, so the $B_{\mathrm{tiny}}$ quartic sum is at most $\epsilon_{\mathrm{tiny}}\,\theta_{S'}^\top A_{\mathrm{IM}}(S')\theta_{S'}$ with $\epsilon_{\mathrm{tiny}} := \frac{\rho_{\mathrm{tiny}}^2}{4.8\,\tilde{v}_{\min}} < 0.0006\,\tilde{v}_{\min}\rho_0^2$.
+  Factoring out $(1 - \epsilon_{\mathrm{tiny}})$ yields
+  \begin{align*}
+    \det\!\bigl((1 - \epsilon_{\mathrm{tiny}})A_{\mathrm{IM}}(S') - c_4 P_{M_{\mathrm{rest}}}\bigr)^{-1/2}
+    &\;=\; (1 - \epsilon_{\mathrm{tiny}})^{-|S'|/2} \\
+    &\qquad \cdot \det\!\Bigl(A_{\mathrm{IM}}(S') - \frac{c_4}{1-\epsilon_{\mathrm{tiny}}}P_{M_{\mathrm{rest}}}\Bigr)^{-1/2},
+  \end{align*}
+  where $\frac{c_4}{1-\epsilon_{\mathrm{tiny}}}\|A_{\mathrm{IM}}(S')^{-1}\|_{\mathrm{op}} \le \frac{1/10}{0.4(1 - 0.0006)} < 0.251 < \frac{2}{7}$ gives the rank-$m_{\mathrm{rest}}$ determinant bound $(1 - \epsilon_{\mathrm{tiny}})^{-|S'|/2}(7/5)^{m_{\mathrm{rest}}/2}\det(A_{\mathrm{IM}}(S'))^{-1/2}$.
+  Moreover, $\Delta_{\mathrm{cut}} := A_{\mathrm{IM}}|_{S'} - A_{\mathrm{IM}}(S')$ is diagonal with entries $0 \le (\Delta_{\mathrm{cut}})_{uu} = \frac{1}{2}\sum_{b \in B_{\mathrm{big}}}\tilde{v}_{ub} \le \frac{1}{8}m_{\mathrm{big}}$, so $\ln\det(I + M) \le \mathrm{Tr}(M)$ together with Fischer's and Hadamard's inequalities on $A_{\mathrm{IM}}|_{S'}$ yields
+  \begin{align*}
+    \left(\frac{\det A_{\mathrm{IM}}}{\det A_{\mathrm{IM}}(S')}\right)^{1/2}
+    &\;=\; \left(\frac{\det A_{\mathrm{IM}}}{\det A_{\mathrm{IM}}|_{S'}}\right)^{1/2}\left(\frac{\det A_{\mathrm{IM}}|_{S'}}{\det A_{\mathrm{IM}}(S')}\right)^{1/2} \\
+    &\;\le\; \left(\frac{y}{4}\right)^{m_{\mathrm{big}}/2} \exp\!\Bigl(\frac{1}{2}\mathrm{Tr}\bigl(A_{\mathrm{IM}}(S')^{-1}\Delta_{\mathrm{cut}}\bigr)\Bigr)
+    \;\le\; \left(\frac{y}{4}\right)^{m_{\mathrm{big}}/2} e^{\frac{m_{\mathrm{big}}}{6\tilde{v}_{\min}}}.
+  \end{align*}
+  Integrating over $S'$ and bounding the $m_{\mathrm{big}}$ coordinates of $B_{\mathrm{big}}$ trivially by $(2\pi)^{m_{\mathrm{big}}}$, our choice of $\eta_0$ ensures $\sum_{m_{\mathrm{rest}} \le \eta_0 y}\binom{y}{m_{\mathrm{rest}}}(7/5)^{m_{\mathrm{rest}}/2}(1-\epsilon_{\mathrm{tiny}})^{-y/2} \le \exp(0.025\,\tilde{v}_{\min}\rho_0^2 y)$.
+  Summing over $1 \le m_{\mathrm{big}} \le \eta_0 y$ (with both the extra $e^{m_{\mathrm{big}}/(6\tilde{v}_{\min})} = e^{O_{p_0}(m_{\mathrm{big}})}$ cut factor and $\binom{y}{m_{\mathrm{big}}}(\pi y)^{m_{\mathrm{big}}/2} = e^{O(m_{\mathrm{big}}\ln y)}$ crushed by $0.36\,\tilde{v}_{\min}\rho_0^2 m_{\mathrm{big}} y$) bounds the entire Region~B ratio by $\exp(-0.3\,\tilde{v}_{\min}\rho_0^2 y)$ relative to the peak.
+  \item \emph{Region~C (Intermediate box):} $\theta \in [-\rho_0, \rho_0]^y \setminus \Omega_0$ (and symmetrically near $\pi\one_S$).
+  Let $S_{\mathrm{out}} := \{u \in S : |\theta_u| > \rho_{\mathrm{small}}\}$ of size $m \ge 1$ (which contains at least one $u^*$ with $|\theta_{u^*}| > \rho_{\mathrm{box}}$ for large $y$) and $S_{\mathrm{in}} := S \setminus S_{\mathrm{out}}$.
+  Applying $1 - \cos z_{uv} \ge \frac{z_{uv}^2}{2} - \frac{z_{uv}^4}{24}$ and $z_{uv}^4 \le 8(\theta_u^4+\theta_v^4)$ across all edges of $S$ yields
+  \begin{align*}
+    \sum_{\{u,v\}\subset S}\tilde{v}_{uv}(1-\cos z_{uv})
+    &\;\ge\; \theta^\top A_{\mathrm{IM}}\theta - \frac{y}{12}\sum_{u \in S_{\mathrm{in}}}\theta_u^4 - \frac{y}{12}\sum_{u \in S_{\mathrm{out}}}\theta_u^4 \\
+    &\;\ge\; (1-\epsilon_{\mathrm{in}})\theta^\top A_{\mathrm{IM}}\theta - c_4\sum_{u \in S_{\mathrm{out}}}\theta_u^2,
+  \end{align*}
+  where $\epsilon_{\mathrm{in}} := \frac{y\rho_{\mathrm{small}}^2 / 12}{\frac{1}{2}\tilde{v}_{\min}(y-2)} = \frac{100\log y}{6\tilde{v}_{\min}^2(y-2)} = O_{p_0}(\frac{\log y}{y})$ by~\eqref{eq:strong_convex_lb} and $\frac{y\rho_0^2}{12} \le \frac{\tilde{v}_{\min} y}{12} \le c_4$ for $y \ge 12$.
+  Using the exact algebraic identity $-1 = -2(1-\epsilon_{\mathrm{in}}) + (1-2\epsilon_{\mathrm{in}})$, we rewrite this lower bound as
+  \[
+    (1-\epsilon_{\mathrm{in}})\,\theta^\top(A_{\mathrm{IM}} - 2c_4 P_{S_{\mathrm{out}}})\theta \;+\; (1 - 2\epsilon_{\mathrm{in}})c_4\bigl(\rho_{\mathrm{box}}^2 + (m - 1)\rho_{\mathrm{small}}^2\bigr).
+  \]
+  Because $P_{S_{\mathrm{out}}}$ has rank $m$ and $2c_4\|A_{\mathrm{IM}}^{-1}\|_{\mathrm{op}} \le \frac{2c_4}{\frac{1}{2}\tilde{v}_{\min}(y-2)} = \frac{2}{5}$, we have $\det(A_{\mathrm{IM}} - 2c_4 P_{S_{\mathrm{out}}})^{-1/2} \le (5/3)^{m/2}\det(A_{\mathrm{IM}})^{-1/2}$, while $(1-\epsilon_{\mathrm{in}})^{-y/2} = e^{O_{p_0}(\log y)}$ is merely polynomial in $y$.
+  Meanwhile, $(1-2\epsilon_{\mathrm{in}})c_4(m-1)\rho_{\mathrm{small}}^2 \ge 8(m-1)\log y$ crushes $\binom{y}{m}(5/3)^{m/2}$ uniformly for all $m \ge 2$ (while at $m = 1$ the single factor $y(5/3)^{1/2}$ is polynomial in $y$ and absorbed into the $y^{O_{p_0}(1)}$ prefactor dominated by the $\rho_{\mathrm{box}}^2$ term), and $(1-2\epsilon_{\mathrm{in}})c_4\rho_{\mathrm{box}}^2 \ge \frac{\tilde{v}_{\min}}{25}(\log y)^2$ dominates the polynomial prefactor $y^{O_{p_0}(1)}$, yielding a total Region~C ratio of $e^{-\Omega_{p_0}((\log y)^2)}$ relative to the peak.
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hyp41_43}(1)]
+Combining Lemma~\ref{lem:banach_tilt}, Proposition~\ref{prop:im_thm44}, and the three-region exact-matrix tail bound above establishes~\eqref{eq:thm1_cost_bounds}--\eqref{eq:thm1_llt_asym}.
+To deduce Levy's Hypothesis~4.1~\eqref{eq:hyp41_verbatim} verbatim, note that $\det \widetilde{A}_S \le \prod_{u \in S} (\widetilde{A}_S)_{uu} \le \bigl(\frac{y}{4}\bigr)^y$ by Hadamard's inequality and $\tilde{v}_{uv} \le 1/4$, so
+\[
+  2(2\pi)^{-y/2}(\det \widetilde{A}_S)^{-1/2} \;\ge\; 2\left(\frac{2}{\pi y}\right)^{y/2}.
+\]
+Setting $c_1 := \sqrt{2/\pi} \approx 0.79788$ and $c := \frac{1}{2}c_1 = (2\pi)^{-1/2} \approx 0.39894$, we observe that the extra factor $\sqrt{y}^{-1}$ between the exact fixed-$t$ exponent $y/2$ and Levy's $(y-1)/2$ is absorbed by $(c_1/c)^{y-1} = 2^{y-1}$:
+\[
+  (y-1)\ln 2 + \ln c_1 - \tfrac{1}{2}\ln y - \Bigl(\tfrac{1}{12\tilde{v}_{\min}} + \tfrac{1}{6} + 0.1\Bigr) \;\ge\; 0
+\]
+for all $y \ge y_0(p_0)$ (explicitly $y_0 = 6$ for $p_0=0.10$, $y_0=5$ for $p_0=0.15$, and $y_0=4$ for $p_0 \ge 0.25$).
+Finally, since $\tilde{v}_{\min} \ge \frac{1}{2}p_0(1-\frac{1}{2}p_0) = \frac{p_0(2-p_0)}{4}$, we have $\frac{1}{2\tilde{v}_{\min}(y-2)} \le \frac{1}{\tilde{v}_{\min} y} \le \frac{4}{p_0(2-p_0)y}$ for $y \ge 4$; substituting~\eqref{eq:pl_quad_ub} into~\eqref{eq:thm1_llt_asym} yields~\eqref{eq:hyp41_verbatim} with $c = 0.39894$ and $C(p_0) = \frac{4}{p_0(2-p_0)}$.
+\end{proof}
+
+%======================================================================
+\section{Proof of Hypothesis 4.3 ($\mathrm{COR}(w,y)$) and \texorpdfstring{Theorem~\ref{thm:cumulant_box}(1)}{Theorem 1.4(1)}}\label{sec:hyp43}
+%======================================================================
+
+Now fix two subsets $S, S' \subseteq B$ with $|S| = |S'| = y$ and overlap $I := S \cap S'$ of size $\kappa := |I| \in [2,\, \eta y]$ with $\eta := 0.25$.
+Write $A := S \setminus I$ and $B' := S' \setminus I$ ($|A| = |B'| = y - \kappa$), and let $E_1 := \binom{S}{2} \setminus \binom{I}{2}$, $E_2 := \binom{S'}{2} \setminus \binom{I}{2}$, and $E_I := \binom{I}{2}$ denote the disjoint edge sets.
+Given any pair of even-parity degrees $(t_1, t_2)$ ($2 \mid y t_1, 2 \mid y t_2$), we evaluate $\Prob(A_{S,t_1} \cap A_{S',t_2} \mid x)$ via exact $2y$-dimensional tilting and Cauchy integration on $\T^{2y}$, then sum over all $(t_1, t_2)$ to bound $\Prob(A_S \cap A_{S'} \mid x)$.
+
+\subsection{Exact 4-Peak Symmetry and $2 \times 2$-Whitened Two-Copy Saddle Point}\label{sec:im_2copy}
+
+For $(\eta_1, \eta_2) \in \R^S \times \R^{S'}$, define the joint tilted log-partition function
+\begin{align}
+  \Lambda_{12}(\eta_1,\eta_2) \;:=\;& \sum_{e=\{u,v\} \in E_1} \ln\bigl(1 - p_e + p_e e^{-\eta_{1,u}-\eta_{1,v}}\bigr)
+  + \sum_{e=\{u,v\} \in E_2} \ln\bigl(1 - p_e + p_e e^{-\eta_{2,u}-\eta_{2,v}}\bigr) \nonumber \\
+  &+ \sum_{e=\{u,v\} \in E_I} \ln\bigl(1 - p_e + p_e e^{-(\eta_{1,u}+\eta_{2,u})-(\eta_{1,v}+\eta_{2,v})}\bigr)
+  + t_1\sum_{u \in S}\eta_{1,u} + t_2\sum_{u \in S'}\eta_{2,u}. \label{eq:lambda_12}
+\end{align}
+Its Hessian $\nabla^2\Lambda_{12}(\eta_1,\eta_2) = A_{12}(\widetilde{P}_1, \widetilde{P}_2)$ has the $2\times 2$ block form
+\begin{equation}\label{eq:A12_block}
+  A_{12} \;=\; \begin{pmatrix} A_S(\widetilde{P}_1) & C_I \\ C_I^\top & A_{S'}(\widetilde{P}_2) \end{pmatrix}, \qquad
+  (C_I)_{uv} \;=\; \begin{cases} \sum_{w \in I \setminus \{u\}} \tilde{v}_{uw} & u = v \in I, \\ \tilde{v}_{uv} & u \neq v \in I, \\ 0 & \text{otherwise.} \end{cases}
+\end{equation}
+We first establish uniform coercivity, existence, uniqueness, and $\ell_\infty$ control of the joint tilting minimizer $\eta_{12}^*$ on $\Omega_{\mathrm{deg}} := \{(t_1, t_2) : |t_j - \bar{\mu}_j| \le \delta_1 y\}$.
+
+\begin{lemma}[Two-copy spectral lower bound and frozen-Jacobian Banach contraction]\label{lem:banach_2copy}
+Assume $y \ge 8$, $2 \le \kappa \le 0.25\,y$, and $Lw + \max_j |t_j - \bar{\mu}_j|/y \le \delta_1(p_0)$ with $\delta_1(p_0) > 0$ sufficiently small.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Uniform spectral lower bound:} For any tilted edge variances satisfying $\tilde{v}_e \ge \tilde{v}_{\min} > 0$,
+  \begin{equation}\label{eq:A12_spectral_lb}
+    (\theta, \psi)^\top A_{12}(\widetilde{P}_1, \widetilde{P}_2)(\theta, \psi) \;\ge\; \frac{1}{2}\tilde{v}_{\min}\, y\bigl(\|\theta\|_2^2 + \|\psi\|_2^2\bigr) \qquad \forall\, (\theta, \psi) \in \R^S \times \R^{S'},
+  \end{equation}
+  and hence $\lambda_{\min}(A_{12,\mathrm{IM}}) \ge \frac{1}{4}\tilde{v}_{\min}\, y$ for $A_{12,\mathrm{IM}} := \frac{1}{2}A_{12}$.
+  \item \textbf{Existence and $\ell_\infty$ control:} Let $A_{12,0} := A_{12}(P_1, P_2)$ and $g_{12,0} := \nabla\Lambda_{12}(0,0)$.
+  Then $\|A_{12,0}^{-1}\|_\infty = O_{p_0}(y^{-1})$, and $T_{12}(\eta) := \eta - A_{12,0}^{-1}\nabla\Lambda_{12}(\eta)$ is a strict contraction ($q_{\mathrm{B},12} \le 1/2$) on $B_\infty(0, R_{12})$ with $R_{12} := 2\|A_{12,0}^{-1}g_{12,0}\|_\infty = O_{p_0}(Lw + \max_j|t_j - \bar{\mu}_j|/y)$.
+  Its unique fixed point $\eta_{12}^* = (\eta_{12,1}^*, \eta_{12,2}^*)$ is the global minimizer of $\Lambda_{12}$, satisfies $\|\eta_{12}^*\|_\infty \le R_{12}$, and keeps every tilted edge probability in $[\frac{1}{2}p_0, 1-\frac{1}{2}p_0]$ across all of $\Omega_{\mathrm{deg}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(a), drop the nonnegative $E_I$ sum in $(\theta,\psi)^\top A_{12}(\theta,\psi)$ and write $S_A := \sum_{a \in A}\theta_a$, $S_I := \sum_{u \in I}\theta_u$.
+Using $S_A^2 + 2S_A S_I = (S_A+S_I)^2 - S_I^2 \ge -S_I^2 \ge -\kappa\|\theta_I\|_2^2$ (Cauchy--Schwarz),
+\[
+  \sum_{e \in E_1}(\theta_u+\theta_v)^2 \;=\; (y-2)\|\theta_A\|_2^2 + (y-\kappa)\|\theta_I\|_2^2 + (S_A+S_I)^2 - S_I^2 \;\ge\; (y-2)\|\theta_A\|_2^2 + (y-2\kappa)\|\theta_I\|_2^2 \;\ge\; \frac{1}{2}y\,\|\theta\|_2^2,
+\]
+since $y \ge 4$ and $\kappa \le 0.25\,y$.
+Adding the identical bound on $E_2$ and multiplying by $\tilde{v}_{\min}$ proves~\eqref{eq:A12_spectral_lb}.
+
+For part~(b), pre-whiten $A_{12,0}$ by $S_{0,0} := D_{2,0}^{-1/2}$, where $D_{2,0}$ collects the $2\times 2$ principal blocks on $\{u, y+u\}$ ($u \in I$) and $1\times 1$ diagonal entries on $A \cup B'$.
+As in~\eqref{eq:prewhitener_D2} below, $\|S_{0,0}\|_\infty = O_{p_0}(y^{-1/2})$ and $M_0 := S_{0,0} A_{12,0} S_{0,0}$ has unit diagonal, off-diagonal ratio $r_{M_0} = O(1)$, and $\lambda_{\min}(M_0) \ge 0.70$ (since the homogeneous limit satisfies $\lambda_{\min}(M_{0,\mathrm{hom}}) = 1 - \frac{\kappa}{y-1} \ge \frac{5}{7} > 0.70$ for all $y \ge 8$ and $2 \le \kappa \le 0.25\,y$, with $O_{p_0}(Lw)$ variance perturbation controlled by small $\delta_1(p_0)$).
+Applying Isaev--McKay~\cite[Lemma~4.9(b)]{isaev2018complex} to $M_0$ yields $\|M_0^{-1}\|_\infty = O(1)$, hence $\|A_{12,0}^{-1}\|_\infty = \|S_{0,0} M_0^{-1} S_{0,0}\|_\infty \le \|S_{0,0}\|_\infty^2\|M_0^{-1}\|_\infty = O_{p_0}(y^{-1})$ and $R_{12} = 2\|A_{12,0}^{-1}g_{12,0}\|_\infty = O_{p_0}(Lw + \max_j|\Delta_j|/y)$.
+On $B_\infty(0, R_{12})$, every edge parameter satisfies $|s_e| \le 4R_{12}$ (at most $2R_{12}$ on $E_1 \cup E_2$ and $4R_{12}$ on $E_I$), so $|v'(s)| \le \frac{1}{6\sqrt{3}}$ gives $\|\nabla^2\Lambda_{12}(\eta) - A_{12,0}\|_\infty \le \frac{2y}{3\sqrt{3}}(4R_{12}) = O(y R_{12})$.
+Thus $\|I - A_{12,0}^{-1}\nabla^2\Lambda_{12}(\eta)\|_\infty \le O_{p_0}(R_{12}) \le 1/2$ for $\delta_1(p_0)$ sufficiently small, so $T_{12}(B_\infty(0,R_{12})) \subseteq B_\infty(0,R_{12})$ and Banach's fixed-point theorem yields the unique global minimizer $\eta_{12}^* \in B_\infty(0, R_{12})$, keeping $\tilde{p}_e \in [\frac{1}{2}p_0, 1-\frac{1}{2}p_0]$.
+\end{proof}
+
+By Lemma~\ref{lem:banach_2copy}, on all of $\Omega_{\mathrm{deg}}$ we have the exact identity
+\begin{equation}\label{eq:tilt2_exact}
+  \Prob_P(A_{S,t_1} \cap A_{S',t_2} \mid x) \;=\; e^{\Lambda_{12}(\eta_{12}^*)}\, (2\pi)^{-2y}\int_{\T^{2y}} \Phi_{12}(\theta, \psi)\, d\theta\, d\psi,
+\end{equation}
+where $\Phi_{12}(\theta,\psi)$ is the centered product of $\psi_{\tilde{p}_e}(\theta_u+\theta_v)$ over $E_1$, $\psi_{\tilde{p}_e}(\psi_u+\psi_v)$ over $E_2$, and $\psi_{\tilde{p}_e}(\theta_u+\theta_v+\psi_u+\psi_v)$ over $E_I$.
+
+\begin{lemma}[Exact 4-peak phase invariance for all overlap parities]\label{lem:4peak}
+Whenever $2 \mid y t_1$ and $2 \mid y t_2$, for EVERY overlap size $\kappa \in \{0, 1, \dots, y\}$ (even or odd) and every $(\sigma_1, \sigma_2) \in \{0, 1\}^2$,
+\[
+  \Phi_{12}\bigl(\theta + \sigma_1\pi\one_S,\; \psi + \sigma_2\pi\one_{S'}\bigr) \;=\; \Phi_{12}(\theta, \psi) \qquad \forall\, (\theta, \psi) \in \T^{2y}.
+\]
+\end{lemma}
+
+\begin{proof}
+Under $\theta \mapsto \theta + \sigma_1\pi\one_S$ and $\psi \mapsto \psi + \sigma_2\pi\one_{S'}$: every edge $e \in E_1$ shifts its phase by $2\sigma_1\pi \in 2\pi\Z$; every edge $e \in E_2$ shifts by $2\sigma_2\pi \in 2\pi\Z$; every overlap edge $e \in E_I$ shifts by $2(\sigma_1+\sigma_2)\pi \in 2\pi\Z$ (independently of the parity of $\kappa$); and the global phase shifts by $-(\sigma_1 y t_1 + \sigma_2 y t_2)\pi \in 2\pi\Z$.
+\end{proof}
+
+Crucially, to apply Isaev--McKay~\cite[Theorem~4.4]{isaev2018complex} to~\eqref{eq:tilt2_exact} all the way up to \emph{linear} overlap $\kappa \le 0.25\,y$ (extending past the $\kappa \le y/\sqrt{\log n}$ cutoff of Hypothesis~4.3; cf.\ Remark~4.10 in~\cite{levy2026lower}), we cannot treat $A_{12,\mathrm{IM}} := \frac{1}{2}A_{12}$ as diagonally dominant with a diagonal matrix $D$, because for $u \in I$ the off-diagonal entry $(A_{12,\mathrm{IM}})_{u, y+u} = \frac{1}{2}\sum_{w \in I\setminus\{u\}} \tilde{v}_{uw} = \Theta(\kappa)$ is linear in $y$!
+Instead, we introduce the exact $2\times 2$-block pre-whitener $S_0 := D_2^{-1/2}$, where $D_2$ collects the $2\times 2$ principal blocks on $\{u, y+u\}$ for $u \in I$ and the $1\times 1$ diagonal entries for $u \notin I$:
+\begin{equation}\label{eq:prewhitener_D2}
+  D_{2,u} \;=\; \begin{pmatrix} a_u & c_u \\ c_u & b_u \end{pmatrix}, \qquad
+  c_u \;\le\; \frac{\kappa-1}{y-1}\bigl(1 + O_{p_0}(Lw + \delta_1)\bigr)\sqrt{a_u b_u} \;\le\; 0.27\sqrt{a_u b_u}.
+\end{equation}
+Since $c_u/\sqrt{a_u b_u} \le 0.27 < 1$ uniformly up to $\kappa \le 0.25\,y$, each $2\times 2$ block has bounded condition number, $\|S_0\|_1 = \|S_0\|_\infty = O_{p_0}(y^{-1/2})$, $\|S_0^{-1}\|_\infty = O_{p_0}(y^{1/2})$, and the whitened matrix $M := S_0 A_{12,\mathrm{IM}} S_0$ has unit diagonal $I_{2y}$, off-diagonal entries $O(y^{-1})$ ($r_M = 2y\max_{i\neq j}|M_{ij}| = O(1)$), and minimum eigenvalue $\gamma_M = \lambda_{\min}(M) \ge 1 - \eta - o(1) \ge 0.74$.
+Indeed, in the homogeneous constant-variance limit $M_{\mathrm{hom}}$, orthogonal decomposition into the zero-sum subspaces of $A, B'$ (eigenvalue $1 - O(y^{-1})$), the zero-sum subspace of $I$ (eigenvalues $1 - O(y^{-1})$ and $1$), the symmetric $2\times 2$ block-constant subspace (eigenvalues strictly $> 1$), and the antisymmetric $2\times 2$ block-constant subspace $M_- = \bigl(\begin{smallmatrix} 2-x & \sqrt{x} \\ \sqrt{x} & 1 \end{smallmatrix}\bigr) + O(y^{-1})$ (whose exact eigenvalues are $2$ and $1 - x$) gives $\lambda_{\min}(M_{\mathrm{hom}}) = 1 - x - O(y^{-1}) \ge 1 - \eta - O(y^{-1}) = 0.75 - O(y^{-1})$; entrywise $O_{p_0}(Lw + \delta_1)$ variance variation then perturbs $M$ by $O_{p_0}(Lw + \delta_1)$ in operator norm, yielding $\lambda_{\min}(M) \ge 1 - \eta - O_{p_0}(Lw + \delta_1 + y^{-1}) \ge 0.74$ for small $\delta_1(p_0)$ and large $y$.
+Applying~\cite[Lemma~4.9(d)]{isaev2018complex} to $M$ with $D = I_{2y}$ yields $T_M = M^{-1/2}$ with $\|T_M\|_1 = \|T_M\|_\infty \le (r_M + \sqrt{\gamma_M})/\sqrt{\gamma_M} = O(1)$, hence the (non-symmetric) preconditioner $T_{12} := S_0 T_M$ satisfies $T_{12}^\top A_{12,\mathrm{IM}} T_{12} = I_{2y}$ and
+\begin{align*}
+  \|T_{12}\|_1 &\;\le\; \|S_0\|_1 \|T_M\|_1 \;=\; O_{p_0}(y^{-1/2}), &
+  \|T_{12}\|_\infty &\;\le\; \|S_0\|_\infty \|T_M\|_\infty \;=\; O_{p_0}(y^{-1/2}), \\
+  \|T_{12}^{-1}\|_\infty &\;=\; O_{p_0}(y^{1/2})
+\end{align*}
+uniformly across the entire linear-overlap regime $2 \le \kappa \le 0.25\,y$ (empirically $\|T_{12}\|_1\sqrt{y} \le 5.5194$ across all audited configurations; Figure~\ref{fig:llt_poisson}(b) inset).
+Note that~\cite[Theorem~4.4]{isaev2018complex} requires only an invertible real matrix $T$ satisfying $T^\top A_{\mathrm{IM}} T = I$ with no symmetry assumption on $T$, and because both $\|T_{12}\|_1$ and $\|T_{12}\|_\infty$ are $O_{p_0}(y^{-1/2})$ (so $\|T_{12}^\top\|_1 = \|T_{12}\|_\infty = O_{p_0}(y^{-1/2})$ and $\|T_{12}^\top\|_\infty = \|T_{12}\|_1 = O_{p_0}(y^{-1/2})$), all gradient and Hessian estimates in hypotheses~(b)--(c) hold identically regardless of transposition.
+All four hypotheses (a)--(d) of~\cite[Theorem~4.4]{isaev2018complex} therefore hold on $\Omega_{0,0} := [-\rho_{\mathrm{box}}, \rho_{\mathrm{box}}]^{2y}$ with error $O((\log y)^9 y^{-1/2})$.
+
+To seal the exterior region $\T^{2y} \setminus \bigcup_{\sigma_1,\sigma_2\in\{0,1\}}(\Omega_{0,0} + (\sigma_1\pi\one_S, \sigma_2\pi\one_{S'}))$, we apply the exact same three-region exact-matrix method of Section~\ref{sec:tail1}, retaining the exact edge variances $\tilde{v}_e$ in $|\Phi_{12}(\theta,\psi)| \le \exp(-\sum_{e \in E_1\cup E_2\cup E_I}\tilde{v}_e(1-\cos z_e))$.
+Set $\rho_0 := \min(0.25, 0.1\sqrt{\tilde{v}_{\min}})$, $\rho_{\mathrm{tiny}} := 0.05\,\tilde{v}_{\min}\rho_0$, $\eta_0 := \frac{0.005\,\tilde{v}_{\min}\rho_0^2}{\ln(200/(\tilde{v}_{\min}\rho_0^2))}$, $\delta_0 := 0.1\,\eta_0\rho_{\mathrm{tiny}}^2$, $\rho_{\mathrm{small}} := \frac{10}{\sqrt{\tilde{v}_{\min}}}\sqrt{\frac{\log y}{y}}$, and $c_{4,12} := \frac{1}{20}\tilde{v}_{\min} y$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Region~A (Macroscopic dispersion):} $\min_{\sigma_1\in\{0,1\}}|\{u\in S : \mathrm{dist}(\theta_u-\sigma_1\pi,2\pi\Z) > \rho_{\mathrm{tiny}}\}| > \eta_0 y$, or the symmetric condition on $(\psi, S')$.
+  Assuming the former without loss of generality: if $|C_A(\theta)| \le (1-\delta_0)(y-\kappa)$, then~\eqref{eq:cos_sum_exact} on $A = S\setminus I$ ($|A| \ge 0.75\,y$) gives $\sum_{\binom{A}{2}}\tilde{v}_e(1-\cos z_e) = \Omega_{p_0}(y^2)$; otherwise, shifting $\theta$ so $C_A(\theta) > (1-\delta_0)(y-\kappa)$, Markov's inequality puts $\ge (0.75 - 0.85\eta_0)y \ge 0.7\,y$ vertices of $A$ into $A_{\mathrm{half}} := \{v \in A : |\theta_v| \le \frac{1}{2}\rho_{\mathrm{tiny}}\}$, which is disjoint from $\{u \in S : |\theta_u| > \rho_{\mathrm{tiny}}\}$ (size $> \eta_0 y$).
+  Every edge between these two sets lies in $E_1$ and has $\mathrm{dist}(\theta_u+\theta_v, 2\pi\Z) \ge \frac{1}{2}\rho_{\mathrm{tiny}}$, giving $\ge 0.7\,\eta_0 y^2$ edges and $|\Phi_{12}| \le e^{-\Omega_{p_0}(y^2)}$.
+  \item \emph{Region~B (Big outliers):} Outside Region~A, shifting to the nearest of the $4$ peaks puts at most $\eta_0 y$ coordinates of $S$ and at most $\eta_0 y$ coordinates of $S'$ outside $[-\rho_{\mathrm{tiny}}, \rho_{\mathrm{tiny}}]$ (total $m_{\mathrm{big}} + m_{\mathrm{rest}} \le 2\eta_0 y$), with $|A_{\mathrm{tiny}}| \ge 0.7\,y$ and $|B'_{\mathrm{tiny}}| \ge 0.7\,y$, and at least one coordinate in $B_{\mathrm{big}}$ exceeding $\rho_0$ in modulus.
+  Every big vertex in $S$ (whether in $A$ or $I$) has $\ge 0.7\,y - 1$ edges in $E_1$ to $A_{\mathrm{tiny}}$ (and symmetrically in $E_2$ to $B'_{\mathrm{tiny}}$), paying at least $0.25\,\tilde{v}_{\min}\rho_0^2 m_{\mathrm{big}} y$.
+  On the complement $S_{\mathrm{rem}} = S_1' \sqcup S_2'$ of $B_{\mathrm{big}}$ in $S \sqcup S'$, let $A_{12,\mathrm{IM}}(S_{\mathrm{rem}})$ denote the induced $2$-copy quadratic form on the remaining edges having no coordinate in $B_{\mathrm{big}}$.
+  Since $|S_1'|, |S_2'| \ge (1-\eta_0)y$ and each remaining copy has overlap at most $\kappa \le 0.25\,y$, applying the proof of Lemma~\ref{lem:banach_2copy}(a) directly to the remaining $E_1, E_2$ edges on $S_{\mathrm{rem}}$ gives $\lambda_{\min}(A_{12,\mathrm{IM}}(S_{\mathrm{rem}})) \ge (\frac{1}{4} - \frac{1}{2}\eta_0)\tilde{v}_{\min} y \ge 0.24\,\tilde{v}_{\min} y$, while using $(\theta_u+\theta_v+\psi_u+\psi_v)^4 \le 64(\theta_u^4+\theta_v^4+\psi_u^4+\psi_v^4)$ on $E_I$ bounds every vertex's quartic weight by $\frac{1}{4}\bigl(\frac{8}{24}(y-\kappa) + \frac{64}{24}(\kappa-1)\bigr) \le \frac{11}{48}y < \frac{1}{4}y$.
+  Hence the quartic remainder is at most $\epsilon_{\mathrm{tiny}}\,z^\top A_{12,\mathrm{IM}}(S_{\mathrm{rem}}) z + c_{4,12}\|z_{M_{\mathrm{rest}}}\|_2^2$ (since $\frac{1}{4}y\rho_0^2 \le 0.0025\,\tilde{v}_{\min} y \le c_{4,12}$ and $\epsilon_{\mathrm{tiny}} := \frac{1.05\,\rho_{\mathrm{tiny}}^2}{\tilde{v}_{\min}} < 0.003\,\tilde{v}_{\min}\rho_0^2$). Factoring out $(1-\epsilon_{\mathrm{tiny}})$ yields $\det((1-\epsilon_{\mathrm{tiny}})A_{12,\mathrm{IM}}(S_{\mathrm{rem}}) - c_{4,12}P_{M_{\mathrm{rest}}})^{-1/2} = (1-\epsilon_{\mathrm{tiny}})^{-|S_{\mathrm{rem}}|/2}\det(A_{12,\mathrm{IM}}(S_{\mathrm{rem}}) - \frac{c_{4,12}}{1-\epsilon_{\mathrm{tiny}}}P_{M_{\mathrm{rest}}})^{-1/2}$, where $\frac{c_{4,12}}{1-\epsilon_{\mathrm{tiny}}}\|A_{12,\mathrm{IM}}(S_{\mathrm{rem}})^{-1}\|_{\mathrm{op}} \le \frac{0.05}{0.24(1-0.003)} < 0.21 < \frac{1}{4}$ gives the rank-$m_{\mathrm{rest}}$ factor $(1-\epsilon_{\mathrm{tiny}})^{-y}(4/3)^{m_{\mathrm{rest}}/2}$.
+  Moreover, $\Delta_{\mathrm{cut},12} := A_{12,\mathrm{IM}}|_{S_{\mathrm{rem}}} - A_{12,\mathrm{IM}}(S_{\mathrm{rem}}) \succeq 0$ is a sum of rank-$1$ positive-semidefinite terms $\frac{1}{2}\tilde{v}_e(z_e|_{S_{\mathrm{rem}}})^2$ over cut edges incident to $B_{\mathrm{big}}$ (with $\mathrm{Tr}(\Delta_{\mathrm{cut},12}) \le \frac{3}{16}m_{\mathrm{big}} y$), so combining Fischer's and Hadamard's inequalities on $A_{12,\mathrm{IM}}|_{S_{\mathrm{rem}}}$ with the trace bound $\frac{1}{2}\ln\frac{\det A_{12,\mathrm{IM}}|_{S_{\mathrm{rem}}}}{\det A_{12,\mathrm{IM}}(S_{\mathrm{rem}})} \le \frac{1}{2}\mathrm{Tr}(A_{12,\mathrm{IM}}(S_{\mathrm{rem}})^{-1}\Delta_{\mathrm{cut},12}) \le \frac{m_{\mathrm{big}}}{2\tilde{v}_{\min}} = O_{p_0}(m_{\mathrm{big}})$ (crushed by $0.25\,\tilde{v}_{\min}\rho_0^2 m_{\mathrm{big}} y$) yields total Region~B ratio $\le \exp(-0.2\,\tilde{v}_{\min}\rho_0^2 y)$.
+  \item \emph{Region~C (Intermediate box):} $(\theta,\psi) \in [-\rho_0,\rho_0]^{2y} \setminus \Omega_{0,0}$.
+  Setting $S_{\mathrm{out}}$ to the $m \ge 1$ coordinates exceeding $\rho_{\mathrm{small}}$ and using~\eqref{eq:A12_spectral_lb} ($\lambda_{\min}(A_{12,\mathrm{IM}}) \ge \frac{1}{4}\tilde{v}_{\min} y = 5 c_{4,12}$, so $2c_{4,12}\|A_{12,\mathrm{IM}}^{-1}\|_{\mathrm{op}} \le 2/5$), the identical rank-$m$ splitting $A_{12,\mathrm{IM}} - 2c_{4,12} P_{S_{\mathrm{out}}}$ yields $(1-\epsilon_{\mathrm{in}})^{-y} = y^{O_{p_0}(1)}$, $(1-2\epsilon_{\mathrm{in}})c_{4,12}(m-1)\rho_{\mathrm{small}}^2 \ge 4(m-1)\log y$ crushing $\binom{2y}{m}(5/3)^{m/2}$ uniformly for all $m \ge 2$ (while at $m = 1$ the single factor $2y(5/3)^{1/2}$ is polynomial in $y$ and absorbed into the $y^{O_{p_0}(1)}$ prefactor dominated by the $\rho_{\mathrm{box}}^2$ term), and $(1-2\epsilon_{\mathrm{in}})c_{4,12}\rho_{\mathrm{box}}^2 \ge \frac{\tilde{v}_{\min}}{25}(\log y)^2$, giving total Region~C ratio $e^{-\Omega_{p_0}((\log y)^2)}$.
+\end{itemize}
+Thus the entire $2y$-torus tail is $e^{-\Omega_{p_0}((\log y)^2)}$ relative to the $4$ identical peaks, giving on $\Omega_{\mathrm{deg}}$:
+\begin{equation}\label{eq:ratio_fixed_t}
+  \frac{\Prob(A_{S,t_1} \cap A_{S',t_2} \mid x)}{\Prob(A_{S,t_1}\mid x)\,\Prob(A_{S',t_2}\mid x)}
+  \;=\; \bigl(1 + O((\log y)^9 y^{-1/2})\bigr)\, e^{\Delta\Lambda^*}\, \left(\frac{\det \widetilde{A}_1\,\det \widetilde{A}_2}{\det \widetilde{A}_{12}}\right)^{1/2} e^{\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2]},
+\end{equation}
+where $\Delta\Lambda^* := \Lambda_{12}(\eta_{12}^*) - \Lambda_1(\eta_1^*) - \Lambda_2(\eta_2^*)$ and $\widetilde{A}_1, \widetilde{A}_2, \widetilde{A}_{12}$ are the respective tilted precision matrices.
+
+\subsection{Exact Convex Coupling, Exact Determinant Factorization, and Proof of \texorpdfstring{Theorem~\ref{thm:cumulant_box}(1)}{Theorem 1.4(1)}}\label{sec:coupling_and_cumulants}
+
+We now bound each of the three factors in~\eqref{eq:ratio_fixed_t} with zero $y^2 w^3$ error.
+
+\begin{lemma}[Exact non-asymptotic convex coupling inequality]\label{lem:convex_coupling}
+Let $\eta_1^* \in \R^S$ minimize $\Lambda_1$, $\eta_2^* \in \R^{S'}$ minimize $\Lambda_2$, and $\eta_{12}^*$ minimize $\Lambda_{12}$.
+For $p \in (0,1)$ and $s_1, s_2 \in \R$, define
+\[
+  h_p(s_1, s_2) \;:=\; \ln\!\left(\frac{1 - p + p e^{-s_1 - s_2}}{(1 - p + p e^{-s_1})(1 - p + p e^{-s_2})}\right).
+\]
+Then the exact non-asymptotic inequality
+\begin{equation}\label{eq:exact_convex_coupling}
+  \Delta\Lambda^* \;=\; \Lambda_{12}(\eta_{12}^*) - \Lambda_1(\eta_1^*) - \Lambda_2(\eta_2^*) \;\le\; \sum_{e=\{u,v\} \in E_I} h_{p_e}\bigl(\eta_{1,u}^*+\eta_{1,v}^*,\; \eta_{2,u}^*+\eta_{2,v}^*\bigr)
+\end{equation}
+holds with zero remainder.
+Moreover, decomposing $\eta_{j,u}^* = \bar{\eta}_j + \eta'_{j,u}$ with $\bar{\eta}_j := -\frac{\Delta_j}{2\bar{v}_j(y-1)}$ and $\Delta_j := t_j - \bar{\mu}_j$ (where $\bar{v}_j$ is the untilted average edge variance on copy~$j$), we have $\|\eta'_j\|_\infty \le \frac{Lw}{\bar{v}_j}(1 + O_{p_0}(Lw)) + O_{p_0}(\frac{Lw|\Delta_j|}{y} + \frac{\Delta_j^2}{y^2})$, and for all $|\Delta_j| \le C_0\sqrt{\log y}$ and $2 \le \kappa \le 0.25\,y$,
+\begin{align}
+  \Delta\Lambda^* &\;\le\; \frac{\rho'_{12}}{\bar{\sigma}_1\bar{\sigma}_2}\Delta_1\Delta_2 \;+\; \lambda_1\Delta_1 + \lambda_2\Delta_2 \;+\; \frac{2.05\,L^2}{v_0}\kappa^2 w^2 \notag \\
+  &\qquad \;+\; O_{p_0}\!\left(Lw\cdot\rho_{12}(\Delta_1^2+\Delta_2^2) + \frac{\kappa^2}{y^3}(|\Delta_1|^3+|\Delta_2|^3)\right), \label{eq:dlambda_split}
+\end{align}
+where $\rho_{12} := \frac{\kappa(\kappa-1)}{y(y-1)}$, $\bar{\sigma}_j^2 := 2\bar{v}_j\frac{y-1}{y}$ (matching Section~\ref{sec:2d_poisson}'s $\sigma^2 = 2\bar{v}_B\frac{y-1}{y}$), $\rho'_{12} := \rho_{12}(1 + O_{p_0}(Lw + y^{-1}))$ uniformly for all $w = O(y^{-1/2})$ (including $w \ll y^{-1}$), and the fixed linear shift coefficients satisfy $|\lambda_j| \le \frac{\kappa^2 Lw}{\bar{v}_j y}(1 + O_{p_0}(Lw)) = \frac{x\cdot \kappa Lw}{\bar{v}_j}(1 + O_{p_0}(Lw))$ ($j = 1, 2$).
+\end{lemma}
+
+\begin{proof}
+Because $\eta_{12}^*$ is the global minimizer of $\Lambda_{12}$, evaluating $\Lambda_{12}$ at the decoupled pair $(\eta_1^*, \eta_2^*)$ immediately gives $\Lambda_{12}(\eta_{12}^*) \le \Lambda_{12}(\eta_1^*, \eta_2^*)$.
+Subtracting $\Lambda_1(\eta_1^*) + \Lambda_2(\eta_2^*)$ cancels every term on $E_1$, $E_2$, and the linear terms $t_1\sum \eta_{1,u}^* + t_2\sum \eta_{2,u}^*$ identically, leaving precisely the sum over $E_I$ in~\eqref{eq:exact_convex_coupling}.
+
+To bound $\|\eta'_j\|_\infty$ sharply, note that for any $u, u' \in S$, the edge $\{u,u'\}$ cancels between $\mu_u(S)$ and $\mu_{u'}(S)$, so $|\mu_u(S) - \mu_{u'}(S)| \le (y-2)Lw$ and hence $|\mu_u(S) - \bar{\mu}_1| < (y-2)Lw$.
+Expanding the stationarity equation $\mu_u(S) - t_1 = \sum_{v \neq u}(p_{uv} - \tilde{p}_{uv}(\eta_1^*))$ using $v_{uv} = \bar{v}_1(1+O_{p_0}(Lw))$ and $2\bar{\eta}_1(y-1)\bar{v}_1 = -\Delta_1$ gives
+\[
+  \bar{v}_1\Bigl((y-2)\eta'_{1,u} + \sum_{v \in S}\eta'_{1,v}\Bigr) \;=\; (\mu_u(S) - \bar{\mu}_1) + O_{p_0}\bigl(y L^2 w^2 + Lw|\Delta_1| + y^{-1}\Delta_1^2\bigr).
+\]
+Summing over $u \in S$ cancels $\sum_u (\mu_u(S) - \bar{\mu}_1) = 0$ and gives $\bigl|\sum_{v \in S}\eta'_{1,v}\bigr| = O_{p_0}(y L^2 w^2 + Lw|\Delta_1| + y^{-1}\Delta_1^2)$; substituting back and dividing by $\bar{v}_1(y-2)$ yields $\|\eta'_1\|_\infty \le \frac{Lw}{\bar{v}_1}(1 + O_{p_0}(Lw)) + O_{p_0}(\frac{Lw|\Delta_1|}{y} + \frac{\Delta_1^2}{y^2})$, and identically for $\eta'_2$.
+
+Now expand $h_p(s_1, s_2) = v_p s_1 s_2 + O(|s_1 s_2|(|s_1|+|s_2|))$ and substitute $s_{j,e} = 2\bar{\eta}_j + (\eta'_{j,u}+\eta'_{j,v})$:
+(i)~the degree-degree term equals $\sum_{e \in E_I} 4v_e\bar{\eta}_1\bar{\eta}_2 = \frac{\rho'_{12}}{\bar{\sigma}_1\bar{\sigma}_2}\Delta_1\Delta_2$ with $\rho'_{12} = \rho_{12}(1 + O_{p_0}(Lw + y^{-1}))$ uniformly over all $w = O(y^{-1/2})$;
+(ii)~the pure type-type term obeys $|\eta'_{j,u}+\eta'_{j,v}| \le \frac{2Lw}{\bar{v}_j}(1+O_{p_0}(Lw)) + O_{p_0}(\frac{Lw|\Delta_j|}{y}+\frac{\Delta_j^2}{y^2})$, and since $v_e = \bar{v}_j(1+O_{p_0}(Lw))$ on the box $B$, summing over $\binom{\kappa}{2}$ edges gives
+\begin{align*}
+  \sum_{e \in E_I} v_e(\eta'_{1,u}+\eta'_{1,v})(\eta'_{2,u}+\eta'_{2,v})
+  &\;\le\; \frac{2L^2}{v_0}\bigl(1 + O_{p_0}(Lw)\bigr)\kappa^2 w^2 \\
+  &\qquad + O_{p_0}\!\left(Lw\cdot\rho_{12}(\Delta_1^2+\Delta_2^2) + \frac{\kappa^2}{y^3}(|\Delta_1|^3+|\Delta_2|^3)\right);
+\end{align*}
+(iii)~the mixed cross-term equals $\lambda_1\Delta_1 + \lambda_2\Delta_2$ with $\lambda_1 := -\frac{1}{\bar{v}_1(y-1)}\sum_{e \in E_I} v_e(\eta'_{2,u}+\eta'_{2,v})$ (and symmetrically $\lambda_2$), satisfying $|\lambda_j| \le \frac{\kappa(\kappa-1)}{2(y-1)}\cdot\frac{2Lw}{\bar{v}_j}(1+O_{p_0}(Lw)) = \frac{\kappa^2 Lw}{\bar{v}_j y}(1+O_{p_0}(Lw))$ (with the subleading $\Delta_j$-dependent part of $\eta'_j$ absorbed into the error terms);
+and (iv)~the cubic remainder $O(|s_{1,e}s_{2,e}|(|s_{1,e}|+|s_{2,e}|))$ summed over $\binom{\kappa}{2}$ edges is bounded by $O_{p_0}(Lw\cdot L^2\kappa^2 w^2 + \sum_{j=1}^2 Lw\cdot\frac{\kappa^2 Lw}{y}|\Delta_j| + Lw\cdot\rho_{12}(\Delta_1^2+\Delta_2^2) + \frac{\kappa^2}{y^3}(|\Delta_1|^3+|\Delta_2|^3))$, where $Lw\cdot\frac{\kappa^2 Lw}{y}|\Delta_j| = O_{p_0}(L^2\kappa^2 w^2|\Delta_j|/y)$ is $o(L^2\kappa^2 w^2)$ on bulk degrees $|\Delta_j| \le C_0\sqrt{\log y}$.
+For large $y$, $2(1+O_{p_0}(Lw + y^{-1}\sqrt{\log y})) \le 2.05$, establishing~\eqref{eq:dlambda_split} without any completing-the-square distortion.
+\end{proof}
+
+\begin{lemma}[Exact determinant factorization, 4D Schur bound, and proof of Theorem~\ref{thm:cumulant_box}(1)]\label{lem:schur_cumulants}
+Let $x := \kappa/y \in (0, 1/4]$ and $\rho_{12} := \frac{\kappa(\kappa-1)}{y(y-1)}$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Exact determinant factorization and perturbation bound:} Writing $\widetilde{A}_{12} = \bigl(\begin{smallmatrix} \widetilde{A}_{12,11} & C_I \\ C_I^\top & \widetilde{A}_{12,22} \end{smallmatrix}\bigr)$, the determinant ratio factorizes identically as
+  \begin{equation}\label{eq:det_ratio_exact}
+    \frac{\det\widetilde{A}_1\,\det\widetilde{A}_2}{\det\widetilde{A}_{12}} \;=\; \frac{\det\widetilde{A}_1}{\det\widetilde{A}_{12,11}}\cdot\frac{\det\widetilde{A}_2}{\det\widetilde{A}_{12,22}}\cdot \det\!\bigl(I_y - \widetilde{A}_{12,11}^{-1/2} C_I \widetilde{A}_{12,22}^{-1} C_I^\top \widetilde{A}_{12,11}^{-1/2}\bigr)^{-1}.
+  \end{equation}
+  For all sufficiently large $y$ and all $2 \le \kappa \le 0.25\,y$, on the bulk degree regime $|\Delta_j| \le C_0\sqrt{\log y}$ we have
+  \begin{align}
+    \frac{1}{2}\ln\frac{\det\widetilde{A}_1\,\det\widetilde{A}_2}{\det\widetilde{A}_{12}}
+    &\;\le\; -\frac{1}{2}\ln(1-\rho_{12}^2) + 0.52\,\frac{\kappa^3}{y^2} + 2\,\frac{\kappa^2}{y^2} + \frac{22}{v_0}\frac{\kappa^2}{y}Lw \notag \\
+    &\qquad + \beta_1\Delta_1 + \beta_2\Delta_2 + O_{p_0}\!\left(\frac{\rho_{12}\log y}{y}\right), \label{eq:det_ratio_ub}
+  \end{align}
+  where $(\beta_1, \beta_2)$ is independent of $(\Delta_1, \Delta_2)$ and satisfies $|\beta_j| \le \frac{7}{\bar{v}_j}\rho_{12}$.
+  Moreover, on the full moderate regime $(t_1, t_2) \in \Omega_{\mathrm{deg}}$ relative to $(t_1^0, t_2^0)$ ($|t_j^0 - \bar{\mu}_j| \le 2$),
+  \begin{equation}\label{eq:det_ratio_mod}
+    \frac{1}{2}\ln\frac{\det\widetilde{A}_1^{(0)}\,\det\widetilde{A}_2^{(0)}}{\det\widetilde{A}_{12}^{(t_1,t_2)}} \;\le\; 0.52\,\frac{\kappa^3}{y^2} + 2\,\frac{\kappa^2}{y^2} + \frac{22}{v_0}\frac{\kappa^2}{y}Lw + O_{p_0}\bigl(1 + |\Delta_1| + |\Delta_2|\bigr).
+  \end{equation}
+  \item \textbf{Proof of Theorem~\ref{thm:cumulant_box}(1):} For homogeneous edge probability $p \in (0,1)$, the limiting $O(1)$ cumulant excess $\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2]$ at $\kappa = xy$ is an explicit rational function of $(x,p)$ whose Taylor expansion at $x=0$ is~\eqref{eq:cumulant_series} and which satisfies $\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2] \le \frac{1}{10 v_p}x^2$ uniformly for all $x \in [0, 1/4]$ and $p \in (0,1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(a),~\eqref{eq:det_ratio_exact} is the standard Schur-complement identity.
+Denote $D(\Delta_1, \Delta_2) := \frac{1}{2}\ln\frac{\det\widetilde{A}_1\det\widetilde{A}_2}{\det\widetilde{A}_{12}}$, and first bound $D(0, 0)$ (where $\Delta_1 = \Delta_2 = 0$, so $\|\eta_j^{(0)}\|_\infty \le \frac{Lw}{\bar{v}}(1+o(1))$ and $\tilde{v}_e = \bar{v}(1+O_{p_0}(Lw))$).
+
+\emph{Step 1 (Tilt-shift factor at $\Delta = 0$):}
+Let $\delta\eta := \eta_{12}^{(0)} - (\eta_1^{(0)}, \eta_2^{(0)})$.
+The residual $r := \nabla\Lambda_{12}(\eta_1^{(0)}, \eta_2^{(0)})$ vanishes identically on $A$ and $B'$, while for $u \in I$, $|r_{1,u}| = \bigl|\sum_{v \in I\setminus\{u\}}(\tilde{p}_{uv}(\eta_1^{(0)}) - \tilde{p}_{uv}(\eta_1^{(0)}+\eta_2^{(0)}))\bigr| \le 2(\kappa-1)Lw(1+o(1))$ (and similarly $|r_{2,u}|$), since $\bar{v}$ cancels in $\bar{v}\cdot \frac{2Lw}{\bar{v}}$.
+Thus $\|r\|_2 \le 2\sqrt{2}\,\kappa^{3/2}Lw(1+o(1))$.
+By the mean value theorem, $H\delta\eta = -r$ where $H = \int_0^1 \nabla^2\Lambda_{12}(\eta(\tau))\,d\tau \succeq \frac{1}{2}\bar{v}(1-o(1))y I_{2y}$ by~\eqref{eq:A12_spectral_lb}, giving $\|\delta\eta\|_2 \le \frac{4\sqrt{2}\,\kappa^{3/2}Lw}{\bar{v} y}(1+o(1))$ and hence by Cauchy--Schwarz on $I$,
+\[
+  \sum_{u \in I}\bigl(|\delta\eta_{1,u}| + |\delta\eta_{2,u}|\bigr) \;\le\; \sqrt{2\kappa}\,\|\delta\eta\|_2 \;\le\; \frac{8\kappa^2 Lw}{\bar{v} y}\bigl(1 + o(1)\bigr).
+\]
+On $A$, $r_A = 0$ yields $H_{AA}\delta\eta_{1,A} = -H_{AI}\delta\eta_{1,I}$, where $|(H_{AI}\delta\eta_{1,I})_a| \le \bar{v}(1+o(1))\sum_{u\in I}|\delta\eta_{1,u}|$ and $\lambda_{\min}(H_{AA}) \ge \bar{v}(y-2)(1-o(1))$, so Cauchy--Schwarz on $A$ gives $\sum_{a \in A}|\delta\eta_{1,a}| \le \sqrt{y-\kappa}\|\delta\eta_{1,A}\|_2 \le \frac{y-\kappa}{y-2}\sum_{u \in I}|\delta\eta_{1,u}|(1+o(1))$ (and identically on $B'$).
+Hence $\sum_{e\subset S}|\Delta s_{1,e}| + \sum_{e\subset S'}|\Delta s_{2,e}| \le 2(y-1)\sum_{u\in I}(|\delta\eta_{1,u}|+|\delta\eta_{2,u}|) + \sum_{e \in E_I}(|s_{1,e}^{(0)}|+|s_{2,e}^{(0)}|) \le \frac{18\kappa^2 Lw}{\bar{v}}(1+o(1))$.
+Because $|v'(s)| = \tilde{v}|1-2\tilde{p}| \le \bar{v}(1+o(1))$, we have $|\Delta v_{j,e}| \le \bar{v}|\Delta s_{j,e}|(1+o(1))$.
+By concavity of $\ln\det$ on positive-definite matrices, $\ln\det\widetilde{A}_1 - \ln\det\widetilde{A}_{12,11} \le \mathrm{Tr}(\widetilde{A}_{12,11}^{-1}(\widetilde{A}_1 - \widetilde{A}_{12,11})) = \sum_{e=\{u,v\}\subset S}\Delta v_{1,e}(e_u+e_v)^\top\widetilde{A}_{12,11}^{-1}(e_u+e_v) \le \frac{2}{\bar{v}(y-2)}(1+o(1))\sum_{e\subset S}|\Delta v_{1,e}|$ (and identically for copy~$2$), giving
+\[
+  \frac{1}{2}\ln\frac{\det\widetilde{A}_1^{(0)}}{\det\widetilde{A}_{12,11}^{(0)}} + \frac{1}{2}\ln\frac{\det\widetilde{A}_2^{(0)}}{\det\widetilde{A}_{12,22}^{(0)}} \;\le\; \frac{18.2}{\bar{v}}\frac{\kappa^2}{y}Lw \;\le\; \frac{18.2}{v_0}\frac{\kappa^2}{y}Lw.
+\]
+
+To control the tilted edge spread in Step~2, we also derive an explicit $\ell_\infty$ bound on $\delta\eta$ from $H\delta\eta = -r$.
+Since $\|\eta_j^{(0)}\|_\infty = O_{p_0}(Lw)$ (Lemma~\ref{lem:convex_coupling}) and $\|\eta_{12}^{(0)}\|_\infty = O_{p_0}(Lw)$ (Lemma~\ref{lem:banach_2copy}(b) at $\Delta = 0$), every edge variance along the segment $\eta(\tau)$ equals $\bar{v}(1 + O_{p_0}(Lw))$, so $H = \bar{v} A_{12}^{\mathrm{hom}} + \Delta H$ with $\|\Delta H\|_\infty = O_{p_0}(y\bar{v}Lw)$.
+Setting $b := -r/\bar{v}$ (supported on $I_1 \cup I_2$ with $M := \max_{j,u\in I}|b_{j,u}| \le \frac{2(\kappa-1)Lw}{\bar{v}}(1+o(1)) \le \frac{2xyLw}{\bar{v}}(1+o(1))$) and $z := (A_{12}^{\mathrm{hom}})^{-1}b$, rearranging $(\bar{v}A_{12}^{\mathrm{hom}} + \Delta H)\delta\eta = -r$ gives $\delta\eta - z = -\bar{v}^{-1}(A_{12}^{\mathrm{hom}})^{-1}\Delta H\,\delta\eta$.
+Because $\|(A_{12}^{\mathrm{hom}})^{-1}\|_\infty = O(y^{-1})$ by Lemma~\ref{lem:banach_2copy}(b), we obtain $\|\delta\eta - z\|_\infty \le O_{p_0}(Lw)\|\delta\eta\|_\infty$, and hence $\|\delta\eta - z\|_\infty \le O_{p_0}(Lw)\|z\|_\infty$ for large $y$.
+We invert $A_{12}^{\mathrm{hom}} z = b$ explicitly across the four blocks $(A, I_1, B', I_2)$.
+Writing $S_{1,I} := \sum_{u\in I} z_{1,u}$ and $S_1 := \sum_{u\in S} z_{1,u}$ (and $S_{2,I}, S_2$ for copy~$2$), the zero-residual rows on $a \in A$ read $(y-2)z_{1,a} + S_1 = 0$, so summing over $a \in A$ ($|A| = y - \kappa$) gives
+\[
+  S_1 \;=\; \frac{y-2}{2y-\kappa-2}\,S_{1,I}, \qquad
+  z_{1,a} \;=\; -\frac{S_{1,I}}{2y-\kappa-2} \quad (a \in A),
+\]
+and symmetrically for $S_2$ and $z_{2,b}$ ($b \in B'$).
+Substituting into the coupled rows on $u \in I$ yields
+\begin{align*}
+  (y-2)z_{1,u} + (\kappa-2)z_{2,u} + \frac{y-2}{2y-\kappa-2}\,S_{1,I} + S_{2,I} &\;=\; b_{1,u}, \\
+  (\kappa-2)z_{1,u} + (y-2)z_{2,u} + S_{1,I} + \frac{y-2}{2y-\kappa-2}\,S_{2,I} &\;=\; b_{2,u}.
+\end{align*}
+Setting $p_u := z_{1,u} + z_{2,u}$, $q_u := z_{1,u} - z_{2,u}$, $c_p := \frac{3y-\kappa-4}{2y-\kappa-2}$, and $\bar{b}_\pm := \kappa^{-1}\sum_{v\in I}(b_{1,v} \pm b_{2,v})$, adding and subtracting these two equations and solving for $\sum_{u\in I}p_u$ and $\sum_{u\in I}q_u$ by summing over $u \in I$ gives the exact closed form
+\[
+  p_u \;=\; \frac{(b_{1,u} + b_{2,u}) - \alpha_+\bar{b}_+}{y + \kappa - 4}, \qquad
+  q_u \;=\; \frac{(b_{1,u} - b_{2,u}) + \alpha_-\bar{b}_-}{y - \kappa} \qquad (u \in I),
+\]
+where $\alpha_+ := \frac{\kappa c_p}{(y+\kappa-4)+\kappa c_p} = \frac{x(3-x)}{2(1+2x-x^2)}(1+O(y^{-1}))$ and $\alpha_- := \frac{\kappa}{2(y-\kappa-1)} = \frac{x}{2(1-x)}(1+O(y^{-1}))$.
+On $x \in (0, 1/4]$, $2(1+2x-x^2)/(x(3-x)) = 2(\frac{1}{x(3-x)} + 1 - \frac{1}{3-x})$ is decreasing, so $\alpha_+ \le \frac{11}{46}(1+O(y^{-1}))$, and therefore
+\[
+  |p_u| \;\le\; \frac{2(1+\alpha_+)}{y+\kappa-4}\,M \;\le\; \frac{4x(1+\alpha_+)}{1+x}\frac{Lw}{\bar{v}}\bigl(1+o(1)\bigr) \;\le\; \frac{114}{115}\frac{Lw}{\bar{v}}\bigl(1+o(1)\bigr)
+\]
+uniformly over $u \in I$ (using $\frac{4\cdot(1/4)}{5/4}\cdot\frac{57}{46} = \frac{114}{115}$).
+Likewise, writing $\bar{b}_j := \kappa^{-1}\sum_{v\in I} b_{j,v}$ ($|\bar{b}_j| \le M$), $z_{1,u} = \frac{1}{2}(p_u + q_u)$ simplifies to
+\begin{align*}
+  z_{1,u} &\;=\; \frac{(y-2)b_{1,u} - (\kappa-2)b_{2,u}}{(y+\kappa-4)(y-\kappa)} \\
+  &\qquad + \frac{1}{2}\!\left(\frac{\alpha_-}{y-\kappa} - \frac{\alpha_+}{y+\kappa-4}\right)\!\bar{b}_1
+  - \frac{1}{2}\!\left(\frac{\alpha_-}{y-\kappa} + \frac{\alpha_+}{y+\kappa-4}\right)\!\bar{b}_2.
+\end{align*}
+Since $(y-2) + (\kappa-2) = y + \kappa - 4$ cancels cleanly and $\frac{1}{2}|a-b| + \frac{1}{2}|a+b| = \max(a,b)$ for $a, b \ge 0$, every $u \in I$ obeys
+\[
+  |z_{1,u}|, |z_{2,u}| \;\le\; \left(\frac{1}{y-\kappa} + \max\!\left\{\frac{\alpha_-}{y-\kappa},\; \frac{\alpha_+}{y+\kappa-4}\right\}\right) M.
+\]
+On $x \in (0, 1/4]$, $\frac{x}{2(1-x)^2} \le \frac{2}{9}$ while $(1+x)(1+2x-x^2) = 1+3x+x^2(1-x) \ge 1+3x$ gives $\frac{x(3-x)}{2(1+x)(1+2x-x^2)} \le \frac{3x}{2(1+3x)} \le \frac{3}{14} < \frac{2}{9}$; thus $|z_{1,u}|, |z_{2,u}| \le 2x(\frac{1}{1-x} + \frac{2}{9})\frac{Lw}{\bar{v}}(1+o(1)) \le \frac{7}{9}\frac{Lw}{\bar{v}}(1+o(1))$, and on $A \cup B'$ we have $|z_{1,a}|, |z_{2,b}| \le \frac{\kappa}{2y-\kappa-2}\max_{u\in I}|z_{j,u}| \le \frac{1}{9}\frac{Lw}{\bar{v}}(1+o(1))$.
+Combining with $\|\delta\eta - z\|_\infty \le O_{p_0}(Lw)\|z\|_\infty$ yields
+\[
+  \bar{v}\,\|\delta\eta\|_\infty \;\le\; \frac{7}{9}\,Lw\bigl(1 + o(1)\bigr), \qquad
+  \bar{v}\,\|\delta\eta_{1,I} + \delta\eta_{2,I}\|_\infty \;\le\; \frac{114}{115}\,Lw\bigl(1 + o(1)\bigr).
+\]
+
+\emph{Step 2 (Exact homogeneous Schur eigenvalues and Weyl--Loewner perturbation at $\Delta = 0$):}
+Write $C_I = P_I B_I Q_I^\top$ where $P_I, Q_I$ are the $y \times \kappa$ inclusions of $I$ into $S, S'$ and $B_I = A_I(\widetilde{P}_{12}|_I) \succeq 0$ (strictly positive definite for $\kappa \ge 3$, rank $1$ for $\kappa = 2$).
+Setting $X := P_I^\top\widetilde{A}_{12,11}^{-1} P_I$, $Y := Q_I^\top\widetilde{A}_{12,22}^{-1} Q_I$, $M_1 := B_I^{1/2} X B_I^{1/2}$, and $M_2 := B_I^{1/2} Y B_I^{1/2}$, the matrix $\widetilde{A}_{12,11}^{-1/2} C_I \widetilde{A}_{12,22}^{-1} C_I^\top \widetilde{A}_{12,11}^{-1/2}$ has the exact same nonzero eigenvalues as $M_1 M_2$.
+Let $v_c := \frac{1}{2}(\min_e \tilde{v}_e + \max_e \tilde{v}_e)$ be the midpoint of all coupled tilted edge variances at $\Delta = 0$.
+Accounting for both the decoupled tilts and the coupled shift $\delta\eta$ from Step~1, every overlap edge $e = \{u,v\} \in E_I$ has coupled tilt parameter $s_{12,e}^{(0)} = s_{1,e}^{(0)} + s_{2,e}^{(0)} + (\delta\eta_{1,u} + \delta\eta_{2,u}) + (\delta\eta_{1,v} + \delta\eta_{2,v})$ satisfying $|s_{12,e}^{(0)}| \le |s_{1,e}^{(0)}| + |s_{2,e}^{(0)}| + 2\|\delta\eta_{1,I} + \delta\eta_{2,I}\|_\infty \le (2 + 2 + \frac{228}{115})\frac{Lw}{\bar{v}}(1+o(1)) = \frac{688}{115}\frac{Lw}{\bar{v}}(1+o(1)) < \frac{6Lw}{\bar{v}}$ for large $y$, while every non-overlap edge $e \in E_j$ ($j \in \{1, 2\}$) satisfies $|s_{12,e}^{(0)}| \le |s_{j,e}^{(0)}| + 2\|\delta\eta\|_\infty \le (2 + \frac{14}{9})\frac{Lw}{\bar{v}}(1+o(1)) = \frac{32}{9}\frac{Lw}{\bar{v}}(1+o(1)) < \frac{6Lw}{\bar{v}}$.
+Since $|\tilde{p}_e'(s)| = \tilde{v}_e(s) = \bar{v}(1+O_{p_0}(Lw))$, every edge $e \in E_1 \cup E_2 \cup E_I$ obeys $|\tilde{p}_e - p_e| \le \bar{v}|s_{12,e}^{(0)}|(1+o(1)) \le 6Lw$ (as $\frac{688}{115} < 6$).
+Because all $p_e$ lie in an interval of length at most $2Lw$, the triangle inequality places all $\tilde{p}_e$ in an interval of length at most $14Lw$, hence with half-spread at most $7Lw$; since $|v(p) - v(p')| = |p-p'||1-p-p'| \le |p-p'|$, we obtain $|\tilde{v}_e/v_c - 1| \le \varepsilon_{\mathrm{var}} \le \frac{7Lw}{v_0}(1+o(1))$.
+In Loewner order, $\widetilde{A}_{12,jj} \succeq (1-\varepsilon_{\mathrm{var}})v_c A_j^{\mathrm{hom}}$ implies $X, Y \preceq (1-\varepsilon_{\mathrm{var}})^{-1}v_c^{-1} X_0$ ($X_0 := P_I^\top (A_1^{\mathrm{hom}})^{-1} P_I$), and $B_I \preceq (1+\varepsilon_{\mathrm{var}})v_c B_0$, whence $\lambda_i(M_1), \lambda_i(M_2) \le \frac{1+\varepsilon_{\mathrm{var}}}{1-\varepsilon_{\mathrm{var}}}\lambda_i^{\mathrm{hom}}$ for every $1 \le i \le \kappa$, where $\lambda_i^{\mathrm{hom}} := \lambda_i(X_0^{1/2} B_0 X_0^{1/2})$.
+For $\kappa = 2$, $M_1, M_2$ have rank $1$ with unique nonzero eigenvalue $\lambda_{\max}(M_j) \le \frac{1+\varepsilon_{\mathrm{var}}}{1-\varepsilon_{\mathrm{var}}}\lambda_2^{\mathrm{hom}}$ (while $\lambda_1^{\mathrm{hom}} = 0$), so $-\frac{1}{2}\ln\det(I_2 - M_1 M_2) \le -\frac{1}{2}\ln\bigl(1 - (\frac{1+\varepsilon_{\mathrm{var}}}{1-\varepsilon_{\mathrm{var}}})^2(\lambda_2^{\mathrm{hom}})^2\bigr)$ holds directly without log-majorization; for $\kappa \ge 3$, Weyl's multiplicative log-majorization theorem applies to the strictly positive spectra of $M_1, M_2$, and convexity/monotonicity of $t \mapsto -\ln(1-e^t)$ on $(-\infty, 0)$ yields uniformly for all $\kappa \ge 2$:
+\[
+  -\frac{1}{2}\ln\det(I_\kappa - M_1 M_2) \;\le\; -\frac{1}{2}\sum_{i=1}^\kappa \ln\!\left(1 - \left(\frac{1+\varepsilon_{\mathrm{var}}}{1-\varepsilon_{\mathrm{var}}}\right)^2 (\lambda_i^{\mathrm{hom}})^2\right).
+\]
+Since $(A_1^{\mathrm{hom}})^{-1} = \frac{1}{y-2}(I_y - \frac{1}{2(y-1)}J_y)$ and $B_0 = (\kappa-2)I_\kappa + J_\kappa$ commute on $I$, the $\kappa$ homogeneous eigenvalues are exact:
+(i)~on the $(\kappa-1)$-dimensional zero-sum subspace of $I$, $\lambda_1^{\mathrm{hom}} = \dots = \lambda_{\kappa-1}^{\mathrm{hom}} = \frac{\kappa-2}{y-2} \le \frac{\kappa}{y} \le 0.25$, contributing
+\[
+  -\frac{\kappa-1}{2}\ln\!\left(1 - \left(\frac{\kappa-2}{y-2}\right)^2\right) \;\le\; -\frac{\kappa}{2}\ln\!\left(1 - \left(\frac{\kappa}{y}\right)^2\right) \;\le\; 0.52\,\frac{\kappa^3}{y^2}
+\]
+uniformly for all $2 \le \kappa \le 0.25\,y$ (since $-\frac{1}{2}\ln(1-u)/u \le -8\ln(15/16) \approx 0.5163 < 0.52$ on $(0, 1/16]$); and
+(ii)~on the $1$-dimensional constant vector $\one_I$ (equivalently the $4$-dimensional block-constant subspace $\mathrm{span}(\one_A,\one_I,\one_{B'},\one_{I'})$),
+\[
+  \lambda_\kappa^{\mathrm{hom}} \;=\; \frac{(\kappa-1)(2y - 2 - \kappa)}{(y-1)(y-2)} \;\le\; \frac{\kappa(2y-\kappa)}{y^2} \;=\; x(2-x)
+\]
+(as $\kappa(2y-\kappa)(y-1)(y-2) - (\kappa-1)(2y-2-\kappa)y^2 = (y-\kappa)(2y^2 - 3\kappa y - 2y + 2\kappa) > 0$ for all $y \ge 2$ and $2 \le \kappa \le y/4$).
+Because $(1 - x^2(2-x)^2)(1 + 4x^2 + 8x^4) - 1 = x^3(4 - 9x) + x^5(16 - 36x) + 8x^7(4 - x) \ge 0$ on $[0, 1/4]$ and $1 + 4x^2 + 8x^4 \le e^{4x^2}$, factoring out $(1-\rho_{12}^2)^{-1/2}$ leaves
+\[
+  (1-\rho_{12}^2)^{1/2}\bigl(1 - (\lambda_\kappa^{\mathrm{hom}})^2\bigr)^{-1/2} \;\le\; \bigl(1 - x^2(2-x)^2\bigr)^{-1/2} \;\le\; e^{2x^2}.
+\]
+The $\varepsilon_{\mathrm{var}}$-perturbation increases $-\frac{1}{2}\sum_{i=1}^\kappa\ln(1 - (\lambda_i^{\mathrm{hom}})^2)$ by at most
+\[
+  \frac{32}{15}(\kappa-1)\frac{\kappa^2}{y^2}\varepsilon_{\mathrm{var}} + O_{p_0}(x^2\varepsilon_{\mathrm{var}})
+  \;\le\; \frac{8}{15}\frac{\kappa^2}{y}\cdot\frac{7Lw}{v_0}\bigl(1 + o(1)\bigr)
+  \;\le\; \frac{3.74}{v_0}\frac{\kappa^2}{y}Lw
+\]
+(as $\frac{56}{15} = 3.7333\ldots < 3.74$).
+Adding Steps~1 and~2 bounds $D(0,0)$ with coefficient $18.2 + 3.74 = 21.94 < 22$.
+
+\emph{Step 3 (Smooth $\Delta$-dependence on bulk and moderate regimes):}
+On bulk degrees $|\Delta_j| \le C_0\sqrt{\log y}$, $D(\Delta_1,\Delta_2)$ is $C^\infty$.
+Differentiating $\nabla\Lambda_{12}(\eta_{12}^*) = 0$ and $\nabla\Lambda_1(\eta_1^*) = 0$ with respect to $\Delta_1$ at $\Delta = 0$ gives $\widetilde{A}_{12}\frac{\partial\eta_{12}^*}{\partial\Delta_1} = -(\one_S, 0)^\top$, $\widetilde{A}_1\frac{\partial\eta_1^*}{\partial\Delta_1} = -\one_S$, and $\frac{\partial\eta_2^*}{\partial\Delta_1} = 0$, so $\delta\eta_{\Delta_1} := \frac{\partial}{\partial\Delta_1}(\eta_{12}^* - (\eta_1^*, \eta_2^*))$ solves
+\[
+  \widetilde{A}_{12}\,\delta\eta_{\Delta_1} \;=\; \begin{pmatrix} (\widetilde{A}_{12,11} - \widetilde{A}_1)\widetilde{A}_1^{-1}\one_S \\ +\,C_I^\top\widetilde{A}_1^{-1}\one_S \end{pmatrix} \;=:\; \begin{pmatrix} q_1 \\ q_2 \end{pmatrix}.
+\]
+Because $(\widetilde{A}_1^{-1}\one_S)_u = \frac{1}{2\bar{v}_1(y-1)}(1 + O_{p_0}(Lw))$ uniformly over $u \in S$ and both diagonal and off-diagonal entries of $C_I$ contribute equally on $I$, we have $(q_2)_u = \sum_{w \in I\setminus\{u\}}\tilde{v}_{12,uw}((\widetilde{A}_1^{-1}\one_S)_u + (\widetilde{A}_1^{-1}\one_S)_w) = \frac{\kappa-1}{y-1}(1 + O_{p_0}(Lw))$ for $u \in I$ (and $(q_2)_b = 0$ on $B'$), giving $\|q_2\|_2 = \frac{\sqrt{\kappa}(\kappa-1)}{y-1}(1+O_{p_0}(Lw))$ and $\|q_2 - \frac{\kappa-1}{y-1}\one_{I_2}\|_1 = O_{p_0}(y\rho_{12}Lw)$.
+Meanwhile, Step~1's bound $\sum_{e\subset S}|\Delta v_{1,e}| \le 18\kappa^2 Lw(1+o(1))$ (with $\kappa^2 \le 2\kappa(\kappa-1)$ for $\kappa \ge 2$) gives $\|q_1\|_1 \le \frac{2(1+o(1))}{\bar{v}_1(y-1)}\sum_{e\subset S}|\Delta v_{1,e}| = O_{p_0}(y\rho_{12}Lw)$.
+Comparing $\delta\eta_{\Delta_1}$ against $z := \bar{v}_1^{-1}(A_{12}^{\mathrm{hom}})^{-1}(0, \frac{\kappa-1}{y-1}\one_{I_2})^\top$ via $\|\widetilde{A}_{12}^{-1}\|_1 = \|\widetilde{A}_{12}^{-1}\|_\infty = O_{p_0}(y^{-1})$ (Lemma~\ref{lem:banach_2copy}(b)) and $\|\widetilde{A}_{12} - \bar{v}_1 A_{12}^{\mathrm{hom}}\|_1 = O_{p_0}(y\bar{v}_1 Lw)$ yields $\|\delta\eta_{\Delta_1} - z\|_1 = O_{p_0}(\rho_{12}Lw) = o(\rho_{12})$.
+Substituting $b_{1,u} = 0$, $b_{2,u} = \beta_0 := \frac{\kappa-1}{\bar{v}_1(y-1)}$ into Step~1's exact $4$-block inversion gives $p_u = \frac{1-\alpha_+}{y+\kappa-4}\beta_0 > 0$ and $q_u = -\frac{1+\alpha_-}{y-\kappa}\beta_0 < 0$ on $I$, whence $|z_{1,u}|+|z_{2,u}| = -q_u$, $\|z_{A\cup B'}\|_1 = \frac{y-\kappa}{2y-\kappa-2}\|z_I\|_1$,
+\begin{align*}
+  \sum_{e\in E_1\cup E_2}\!|\delta s_e^{(z)}| &\;\le\; \frac{3-x}{2(1-x)}\frac{y\rho_{12}}{\bar{v}_1}\bigl(1+O(y^{-1})\bigr) \;\le\; \frac{11}{6\bar{v}_1}y\rho_{12}(1+o(1)), \\
+  \sum_{e\in E_I}\!|\delta s_e^{(z)}| &\;\le\; \frac{1}{5\bar{v}_1}y\rho_{12}(1+o(1))
+\end{align*}
+on $x \in (0, 1/4]$ (where $\frac{3-x}{2(1-x)} \le \frac{11}{6}$ and $\frac{x(1-\alpha_+)}{1+x} \le \frac{1}{5}$).
+
+Now apply Jacobi's formula at $\Delta = 0$ (since $\partial_{\Delta_1}\widetilde{A}_2 = 0$):
+\begin{align*}
+  \frac{\partial D}{\partial\Delta_1}
+  &\;=\; \frac{1}{2}\mathrm{Tr}\!\left(\bigl(\widetilde{A}_1^{-1} - (\widetilde{A}_{12}^{-1})_{11}\bigr)\partial_{\Delta_1}\widetilde{A}_1\right) \\
+  &\qquad \;-\; \frac{1}{2}\mathrm{Tr}\!\left(\widetilde{A}_{12}^{-1}\bigl(\partial_{\Delta_1}\widetilde{A}_{12} - \mathrm{diag}(\partial_{\Delta_1}\widetilde{A}_1, 0)\bigr)\right).
+\end{align*}
+For the first (Schur-difference) trace, $|\partial_{\Delta_1}\tilde{v}_{1,e}|/\tilde{v}_{1,e} = |1-2\tilde{p}_{1,e}||\partial_{\Delta_1}s_{1,e}| \le \frac{1+o(1)}{\bar{v}_1(y-1)}$ gives the Loewner sandwich $-\frac{1+o(1)}{\bar{v}_1(y-1)}\widetilde{A}_1 \preceq \partial_{\Delta_1}\widetilde{A}_1 \preceq \frac{1+o(1)}{\bar{v}_1(y-1)}\widetilde{A}_1$.
+Split $\widetilde{A}_1^{-1} - (\widetilde{A}_{12}^{-1})_{11} = (\widetilde{A}_1^{-1} - \widetilde{A}_{12,11}^{-1}) - \Delta_{\mathrm{Schur}}$, where $\Delta_{\mathrm{Schur}} := (\widetilde{A}_{12}^{-1})_{11} - \widetilde{A}_{12,11}^{-1} \succeq 0$.
+The tilt piece $\widetilde{A}_1^{-1} - \widetilde{A}_{12,11}^{-1}$ contributes $O_{p_0}(y^{-2}\sum_{e\subset S}|\Delta v_{1,e}|) = O_{p_0}(\rho_{12}Lw) = o(\rho_{12})$; for $\Delta_{\mathrm{Schur}}$, letting $K := \widetilde{A}_{12,11}^{-1/2}C_I\widetilde{A}_{12,22}^{-1}C_I^\top\widetilde{A}_{12,11}^{-1/2}$ (whose nonzero eigenvalues $\mu_1,\dots,\mu_\kappa$ coincide with Step~2's $M_1 M_2$ eigenvalues, satisfying $\mu_1,\dots,\mu_{\kappa-1} \le (1+o(1))(\frac{\kappa-2}{y-2})^2 \le \frac{1}{16}(1+o(1))$ and $\mu_\kappa \le \frac{49}{256}(1+o(1)) < \frac{1}{5}$ with $\mu_\kappa \le 4\rho_{12}(1+o(1))$), we have $\mathrm{Tr}(\Delta_{\mathrm{Schur}}\widetilde{A}_{12,11}) = \mathrm{Tr}(K(I_y - K)^{-1}) = \sum_{i=1}^\kappa \frac{\mu_i}{1-\mu_i}$, contributing at most $\frac{1+o(1)}{2\bar{v}_1(y-1)}\sum_{i=1}^\kappa \frac{\mu_i}{1-\mu_i} \le \frac{2}{15\bar{v}_1}\rho_{12}(1+o(1))$ (with $\frac{\mu_\kappa/(1-\mu_\kappa)}{y-1} = O(\rho_{12}/y)$).
+For the second trace, writing $w_{1,e} = (e_u+e_v,0)^\top$, $w_{2,e} = (0,e_u+e_v)^\top$, and $w_e = w_{1,e}+w_{2,e}$ on $E_I$, we split $\partial_{\Delta_1}\tilde{v}_{12,e}\,w_e w_e^\top - \partial_{\Delta_1}\tilde{v}_{1,e}\,w_{1,e} w_{1,e}^\top = (\partial_{\Delta_1}\tilde{v}_{12,e} - \partial_{\Delta_1}\tilde{v}_{1,e})w_e w_e^\top + \partial_{\Delta_1}\tilde{v}_{1,e}(w_e w_e^\top - w_{1,e} w_{1,e}^\top)$ on $E_I$ (accounting for copy~$1$'s direct variance derivative on $C_I$ and $\widetilde{A}_{12,22}$).
+By $\lambda_{\max}(K) < \frac{1}{5}$ and~\eqref{eq:strong_convex_lb}, $(\widetilde{A}_{12}^{-1})_{jj} \preceq \frac{5}{4}\widetilde{A}_{12,jj}^{-1} \preceq \frac{5}{4\bar{v}_1(y-2)}(1+o(1))I_y$, so $w_{j,e}^\top\widetilde{A}_{12}^{-1}w_{j,e} \le \frac{5}{2\bar{v}_1 y}(1+o(1))$ on $E_1\cup E_2$, while~\eqref{eq:A12_spectral_lb} gives $w_e^\top\widetilde{A}_{12}^{-1}w_e \le \frac{8}{\bar{v}_1 y}(1+o(1))$ on $E_I$.
+Since $|a-b| \le \max(a,b)$ for $a,b \ge 0$, the direct $E_I$ term contributes at most $\frac{1}{2}\binom{\kappa}{2}\frac{1}{y-1}\cdot\frac{8}{\bar{v}_1 y}(1+o(1)) = \frac{2}{\bar{v}_1}\rho_{12}(1+o(1))$; writing $v_e(s) := \tilde{p}_e(s)(1-\tilde{p}_e(s))$ (with $|v_e''(s)| = \tilde{v}_e|1-6\tilde{v}_e| \le \tilde{v}_e$), the prefactor mismatch $(v_e'(s_{12,e})-v_e'(s_{1,e}))\partial_{\Delta_1}s_{1,e}$ and $\delta\eta_{\Delta_1}-z$ errors contribute $O_{p_0}(\rho_{12}Lw) = o(\rho_{12})$; and the $z$-shift contributes at most $\frac{1}{2}\bar{v}_1(\frac{5}{2\bar{v}_1 y}\cdot\frac{11}{6\bar{v}_1}y + \frac{8}{\bar{v}_1 y}\cdot\frac{1}{5\bar{v}_1}y)\rho_{12}(1+o(1)) = (\frac{55}{24} + \frac{4}{5})\frac{\rho_{12}}{\bar{v}_1}(1+o(1))$.
+Combining all four pieces yields $|\beta_1| := |\frac{\partial D}{\partial\Delta_1}(0,0)| \le (\frac{2}{15} + 2 + \frac{55}{24} + \frac{4}{5})\frac{\rho_{12}}{\bar{v}_1}(1+o(1)) = \frac{5.225}{\bar{v}_1}\rho_{12}(1+o(1)) \le \frac{7}{\bar{v}_1}\rho_{12}$ (and symmetrically $|\beta_2| \le \frac{7}{\bar{v}_2}\rho_{12}$).
+
+To bound the Hessian $\nabla_\Delta^2 D$ uniformly on $|\Delta_j| \le C_0\sqrt{\log y}$ (where $\|\eta_j^*\|_\infty, \|\eta_{12}^*\|_\infty = O_{p_0}(Lw + y^{-1}\sqrt{\log y})$, $\sum_{e\subset S}|\Delta s_{1,e}| = O_{p_0}(y^2\rho_{12}(Lw + y^{-1}\sqrt{\log y}))$, and the first-derivative bounds $\|\delta\eta_{\Delta_k}\|_1 = O_{p_0}(\rho_{12})$ hold uniformly), observe first that differentiating $\widetilde{A}_j\partial_{\Delta_j}\eta_j^* = -\one$ and $\widetilde{A}_{12}\partial_{\Delta_1}\eta_{12}^* = -(\one_S, 0)^\top$ (and symmetrically for $\Delta_2$) gives $\|\partial_{\Delta_j}\eta\|_\infty = O_{p_0}(y^{-1})$ and $\|\partial_{\Delta_k}\partial_{\Delta_j}\eta\|_\infty = O_{p_0}(y^{-2})$, whence $\|\widetilde{A}_1^{-1/2}(\partial_{\Delta_1}\widetilde{A}_1)\widetilde{A}_1^{-1/2}\|_{\mathrm{op}} = O_{p_0}(y^{-1})$, $\|\widetilde{A}_{12}^{-1/2}(\partial_{\Delta_k}\widetilde{A}_{12})\widetilde{A}_{12}^{-1/2}\|_{\mathrm{op}} = O_{p_0}(y^{-1})$, and $-O_{p_0}(y^{-2})\widetilde{A}_1 \preceq \partial_{\Delta_1}^2\widetilde{A}_1 \preceq O_{p_0}(y^{-2})\widetilde{A}_1$.
+Differentiating the linear system $\widetilde{A}_{12}\delta\eta_{\Delta_1} = \binom{q_1}{q_2}$ with respect to $\Delta_k$ ($k \in \{1, 2\}$) yields
+\[
+  \widetilde{A}_{12}(\partial_{\Delta_k}\delta\eta_{\Delta_1}) \;=\; \partial_{\Delta_k}\binom{q_1}{q_2} \;-\; (\partial_{\Delta_k}\widetilde{A}_{12})\,\delta\eta_{\Delta_1}.
+\]
+Setting $a := \widetilde{A}_1^{-1}\one_S$ ($\|a\|_\infty = O_{p_0}(y^{-1})$ and $\|\partial_{\Delta_k} a\|_\infty = O_{p_0}(y^{-2})$, vanishing for $k=2$), we have on $E_1$ the edge bound $|\partial_{\Delta_k}\Delta v_{1,e}| = O_{p_0}(y^{-1}|\Delta s_{1,e}| + |\delta\eta_{\Delta_k,e}|)$ (with an additional $O_{p_0}(y^{-1})$ from $\partial_{\Delta_2} s_{2,e}$ on the $\binom{\kappa}{2}$ edges of $E_I$ when $k=2$), so $\sum_{e\subset S}|\partial_{\Delta_k}\Delta v_{1,e}| = O_{p_0}(y\rho_{12})$ and $\|\partial_{\Delta_k} q_1\|_1 \le 4\|a\|_\infty\sum_{e\subset S}|\partial_{\Delta_k}\Delta v_{1,e}| + 4\|\partial_{\Delta_k} a\|_\infty\sum_{e\subset S}|\Delta v_{1,e}| = O_{p_0}(\rho_{12})$.
+Likewise, because $q_2 = C_I^\top a$ is supported on $I$ with $\binom{\kappa}{2}$ edges, $\|\partial_{\Delta_k} q_2\|_1 \le \|(\partial_{\Delta_k}C_I^\top)a\|_1 + \|C_I^\top(\partial_{\Delta_k} a)\|_1 = O_{p_0}(\kappa^2 y^{-2}) = O_{p_0}(\rho_{12})$.
+Using $\|\partial_{\Delta_k}\widetilde{A}_{12}\|_1 = O_{p_0}(1)$, $\|\delta\eta_{\Delta_1}\|_1 = O_{p_0}(\rho_{12})$, and $\|\widetilde{A}_{12}^{-1}\|_1 = O_{p_0}(y^{-1})$ (Lemma~\ref{lem:banach_2copy}(b)) therefore gives $\|\partial_{\Delta_k}\delta\eta_{\Delta_1}\|_1 = O_{p_0}(\rho_{12}/y)$.
+Now let $U_1 := \widetilde{A}_1^{-1} - (\widetilde{A}_{12}^{-1})_{11}$ and $\delta B_j := \partial_{\Delta_j}\widetilde{A}_{12} - \mathrm{diag}_j(\partial_{\Delta_j}\widetilde{A}_j)$ (placing $\partial_{\Delta_j}\widetilde{A}_j$ in block $j \in \{1, 2\}$), so the first-derivative analysis gives $\|\widetilde{A}_1^{1/2}U_1\widetilde{A}_1^{1/2}\|_{S_1} = O_{p_0}(y\rho_{12})$ and $\|\widetilde{A}_{12}^{-1/2}\delta B_j\widetilde{A}_{12}^{-1/2}\|_{S_1} = O_{p_0}(\rho_{12})$, and differentiate both traces in Jacobi's formula $2\partial_{\Delta_1} D = \mathrm{Tr}(U_1\,\partial_{\Delta_1}\widetilde{A}_1) - \mathrm{Tr}(\widetilde{A}_{12}^{-1}\delta B_1)$ using von Neumann's trace inequality $|\mathrm{Tr}(XY)| \le \|X\|_{S_1}\|Y\|_{\mathrm{op}}$:
+(i)~for the second trace ($k \in \{1, 2\}$), $-\partial_{\Delta_k}\mathrm{Tr}(\widetilde{A}_{12}^{-1}\delta B_1) = \mathrm{Tr}(\widetilde{A}_{12}^{-1}(\partial_{\Delta_k}\widetilde{A}_{12})\widetilde{A}_{12}^{-1}\delta B_1) - \mathrm{Tr}(\widetilde{A}_{12}^{-1}\partial_{\Delta_k}\delta B_1)$, where the first term is bounded by $\|\widetilde{A}_{12}^{-1/2}(\partial_{\Delta_k}\widetilde{A}_{12})\widetilde{A}_{12}^{-1/2}\|_{\mathrm{op}}\|\widetilde{A}_{12}^{-1/2}\delta B_1\widetilde{A}_{12}^{-1/2}\|_{S_1} = O_{p_0}(\rho_{12}/y)$, while in the second term the differentiated edge weights sum on $E_1 \cup E_2$ to $O_{p_0}(y^{-2}\sum_{e\subset S}|\Delta s_{1,e}| + \|\delta\eta_{\Delta_1}\|_1 + \|\delta\eta_{\Delta_k}\|_1 + y\|\partial_{\Delta_k}\delta\eta_{\Delta_1}\|_1) = O_{p_0}(\rho_{12})$ (each weighted by $O_{p_0}(y^{-1})$ from $\widetilde{A}_{12}^{-1}$) plus $\binom{\kappa}{2}O_{p_0}(y^{-3}) = O_{p_0}(\rho_{12}/y)$ on $E_I$;
+(ii)~for the first trace under $\partial_{\Delta_1}$, $\partial_{\Delta_1}\mathrm{Tr}(U_1\,\partial_{\Delta_1}\widetilde{A}_1) = \mathrm{Tr}(U_1\,\partial_{\Delta_1}^2\widetilde{A}_1) - \mathrm{Tr}((U_1(\partial_{\Delta_1}\widetilde{A}_1)(\widetilde{A}_{12}^{-1})_{11} + \widetilde{A}_1^{-1}(\partial_{\Delta_1}\widetilde{A}_1)U_1)\,\partial_{\Delta_1}\widetilde{A}_1) + \mathrm{Tr}(\widetilde{A}_{12}^{-1}\delta B_1\widetilde{A}_{12}^{-1}\mathrm{diag}_1(\partial_{\Delta_1}\widetilde{A}_1))$, bounded termwise by $O_{p_0}(y\rho_{12})\cdot O_{p_0}(y^{-2}) + O_{p_0}(\rho_{12})\cdot O_{p_0}(y^{-1}) = O_{p_0}(\rho_{12}/y)$; and
+(iii)~for the cross-derivative $\partial_{\Delta_2}$ of the first trace (since $\partial_{\Delta_2}\widetilde{A}_1 = 0$), splitting $\partial_{\Delta_2}\widetilde{A}_{12} = \mathrm{diag}_2(\partial_{\Delta_2}\widetilde{A}_2) + \delta B_2$ yields $\partial_{\Delta_2}\mathrm{Tr}(U_1\,\partial_{\Delta_1}\widetilde{A}_1) = \mathrm{Tr}(\widetilde{A}_{12}^{-1}\delta B_2\widetilde{A}_{12}^{-1}\mathrm{diag}_1(\partial_{\Delta_1}\widetilde{A}_1)) + \mathrm{Tr}((\widetilde{A}_{12}^{-1})_{12}(\partial_{\Delta_2}\widetilde{A}_2)(\widetilde{A}_{12}^{-1})_{21}(\partial_{\Delta_1}\widetilde{A}_1))$, where the $\delta B_2$ trace is $O_{p_0}(\rho_{12}/y)$, while substituting the off-diagonal block identity $(\widetilde{A}_{12}^{-1})_{12} = -(\widetilde{A}_{12}^{-1})_{11}C_I\widetilde{A}_{12,22}^{-1}$ and $R := \widetilde{A}_{12,11}^{-1/2}C_I\widetilde{A}_{12,22}^{-1/2}$ ($\|R\|_{S_2}^2 = \mathrm{Tr}(K) = O_{p_0}(y\rho_{12})$) rewrites the remaining trace as $\mathrm{Tr}(R^\top N_1 R N_2)$ with $N_1 := (I_y-K)^{-1}\widetilde{A}_{12,11}^{-1/2}(\partial_{\Delta_1}\widetilde{A}_1)\widetilde{A}_{12,11}^{-1/2}(I_y-K)^{-1}$ and $N_2 := \widetilde{A}_{12,22}^{-1/2}(\partial_{\Delta_2}\widetilde{A}_2)\widetilde{A}_{12,22}^{-1/2}$ obeying $\|N_1\|_{\mathrm{op}}, \|N_2\|_{\mathrm{op}} = O_{p_0}(y^{-1})$, bounded via $\|R^\top N_1 R\|_{S_1} \le \|R\|_{S_2}^2\|N_1\|_{\mathrm{op}}$ by $O_{p_0}(y\rho_{12})\cdot O_{p_0}(y^{-2}) = O_{p_0}(\rho_{12}/y)$.
+By symmetry between $\Delta_1$ and $\Delta_2$, $\|\nabla_\Delta^2 D\| = O_{p_0}(\rho_{12}/y)$ uniformly on $|\Delta_j| \le C_0\sqrt{\log y}$, proving~\eqref{eq:det_ratio_ub}.
+On the full moderate regime $\Omega_{\mathrm{deg}}$, absorbing $-\frac{1}{2}\ln(1-\rho_{12}^2) = O(1)$ and the $|t_j^0 - \bar{\mu}_j| \le 2$ shift into $O_{p_0}(1)$, moving $(t_1^0, t_2^0) \to (t_1, t_2)$ changes $\|\eta_{12}^{(t_1,t_2)} - \eta_{12}^{(0)}\|_\infty = O_{p_0}((1 + |\Delta_1| + |\Delta_2|)/y)$ (contributing $O_{p_0}(1 + |\Delta_1| + |\Delta_2|)$ across $\binom{y}{2}$ edges) and increases $\varepsilon_{\mathrm{var}}$ by $O_{p_0}(\frac{1 + |\Delta_1| + |\Delta_2|}{y})$ (adding $O_{p_0}(\frac{\kappa^3}{y^3}(1 + |\Delta_1| + |\Delta_2|)) = O_{p_0}(1 + |\Delta_1| + |\Delta_2|)$ to the Schur factor), proving~\eqref{eq:det_ratio_mod}.
+
+For part~(b), let $\Sigma_{12} = A_{12}^{-1}$ at constant edge probability $p$ and variance $v_p = p(1-p)$.
+By symmetry across $A, I, B'$, the edge-sum variances $v_e = \Sigma_{uu}+\Sigma_{vv}+2\Sigma_{uv}$ take three asymptotic values in the scaling $v_p y \cdot v_e$: $2$ on $E(A,A)$ and $E(B',B')$, $v_{AI} = 1 + (1-x^2)^{-1}$ on $E(A,I)$ and $E(B',I)$, and $v_{II} = 4/(1+x)$ on $E(I,I)$.
+Summing the quartic Wick expectations gives
+\[
+  \Delta\E[Q_4] \;=\; \frac{1-6v_p}{8v_p}\left(4(1-x)^2 + 2x(1-x)v_{AI}^2 + \tfrac{1}{2}x^2 v_{II}^2 - 4\right) \;=\; -\frac{x^2(6p^2-6p+1)(x^3-2x^2+2x-2)}{4p(p-1)(x-1)(x+1)^2}.
+\]
+Similarly, on the $4$-dimensional block-constant subspace $\mathrm{span}(\one_A, \one_{I_1}, \one_{B'}, \one_{I_2})$ with normalized block-size matrix $G := \mathrm{diag}(1-x, x, 1-x, x)$, the scaled operator $y^{-1} A_{12}$ converges to the $4\times 4$ matrix
+\[
+  \widehat{O}_p \;:=\; v_p\begin{pmatrix} 2-x & x & 0 & 0 \\ 1-x & 1+x & 0 & 2x \\ 0 & 0 & 2-x & x \\ 0 & 2x & 1-x & 1+x \end{pmatrix},
+\]
+so the $9\sum c_{3,e}c_{3,f}\sigma_e^2\sigma_f^2 C_{ef}$ Wick contraction collapses to $9c_3^2 v_p^{-2}\tilde{g}^\top G\widehat{O}_p^{-1}\tilde{g}$ for $\tilde{g} := (2(1-x)+x v_{AI},\,(1-x)v_{AI}+x v_{II},\,2(1-x)+x v_{AI},\,(1-x)v_{AI}+x v_{II})^\top$, while the $6\sum c_{3,e}c_{3,f}C_{ef}^3$ contraction evaluates via the $3\times 3$ overlap correlation matrix on $(\theta_u, \psi_u, \theta_u+\psi_u)$ ($u \in I$).
+Subtracting two independent single copies (symbolic Wick algebra reproduced verbatim by the accompanying SymPy script \texttt{derive\_two\_copy\_cumulants.py}) yields the exact degree-$6$ rational function
+\[
+  \Delta\E[\Psi_3^2] \;=\; -\frac{x^2(2p-1)^2(3x^6-11x^5+21x^4+x^3-20x^2+12x+6)}{6p(p-1)(x-1)(x+1)^3(x^2-2x-1)}.
+\]
+Subtracting $\frac{1}{2}\Delta\E[\Psi_3^2]$ from $\Delta\E[Q_4]$ and writing $(2p-1)^2 = 1-4v_p$, $6p^2-6p+1 = 1-6v_p$ yields the exact decomposition
+\[
+  \Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2] \;=\; \frac{1}{v_p}\cdot\frac{x^4(7+8x-x^2)}{6(1+x)^3(1+2x-x^2)} \;-\; \frac{x^2(6+12x+22x^2+7x^3-33x^4-5x^5+3x^6)}{6(1-x)(1+x)^3(1+2x-x^2)}.
+\]
+Expanding around $x = 0$ proves~\eqref{eq:cumulant_series} and Theorem~\ref{thm:cumulant_box}(1).
+Moreover, on $x \in [0, 1/4]$ the second term is strictly nonpositive (its numerator exceeds $5.8$) while the first term satisfies $\frac{x^4(7+8x-x^2)}{6(1+x)^3(1+2x-x^2)} \le \frac{9}{6}x^4 \le \frac{3}{32}x^2 < \frac{1}{10}x^2$, yielding $\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2] \le \frac{1}{10v_p}x^2$ uniformly.
+\end{proof}
+
+\subsection{Exact 2D Poisson / Jacobi-Theta Degree Summation and Closure of Hypothesis~4.3}\label{sec:2d_poisson}
+
+Summing~\eqref{eq:ratio_fixed_t} over all parity-admissible degrees $t_1, t_2 \in h_y \Z$ (where $h_y := 1$ if $y$ is even and $h_y := 2$ if $y$ is odd, since $2 \mid y t_j$) is governed on the bulk window $|t_j - \bar{\mu}_j| \le C_0\sqrt{\log y}$ ($C_0 = \sqrt{30}$) by the discrete bivariate Gaussian ratio:
+\begin{equation}\label{eq:R_dir}
+  R_{\mathrm{dir}}(\rho; \mu_1, \mu_2) \;:=\; \frac{(1-\rho^2)^{-1/2}\displaystyle\sum_{t_1,t_2 \in h_y\Z} \exp\!\left(-\frac{(t_1-\mu_1)^2 + (t_2-\mu_2)^2 - 2\rho(t_1-\mu_1)(t_2-\mu_2)}{2\sigma^2(1-\rho^2)}\right)}{\left(\displaystyle\sum_{t_1 \in h_y\Z} e^{-(t_1-\mu_1)^2/(2\sigma^2)}\right)\left(\displaystyle\sum_{t_2 \in h_y\Z} e^{-(t_2-\mu_2)^2/(2\sigma^2)}\right)},
+\end{equation}
+where $\sigma^2 := 2v > 0$ and $\rho \in [0, \frac{1}{16} + \delta_\rho]$ with $\delta_\rho \in [0, \frac{1}{16}]$.
+The factor $(1-\rho^2)^{-1/2}$ from Lemma~\ref{lem:schur_cumulants}(a) cancels \emph{identically} under $2$D Poisson summation:
+
+\begin{proposition}[2D Poisson / Jacobi-theta oscillation control]\label{prop:2d_poisson}
+For every $\sigma^2 = 2v$ with $v > 0$ (in particular all $v \ge v_0$, with no upper cap), $h \in \{1, 2\}$, $\delta_\rho \in [0, 1/16]$, $\rho \in [0, \frac{1}{16} + \delta_\rho]$, and $(\mu_1, \mu_2) \in \R^2$, let $q(v) := \exp(-2\pi^2\sigma^2/h^2) = \exp(-4\pi^2 v/h^2)$.
+Then $R_{\mathrm{dir}}(\rho; \mu_1, \mu_2) = \Theta_{12}(\rho; \mu_1, \mu_2) / \bigl(\Theta_1(\mu_1)\Theta_1(\mu_2)\bigr)$, where
+\[
+  \Theta_1(\mu) := \sum_{m \in \Z} e^{-2\pi i m \mu / h} q(v)^{m^2}, \qquad
+  \Theta_{12}(\rho; \mu_1, \mu_2) := \sum_{m_1, m_2 \in \Z} e^{-2\pi i (m_1\mu_1 + m_2\mu_2)/h} q(v)^{m_1^2 + m_2^2 + 2\rho m_1 m_2}.
+\]
+In particular, the $(0,0)$ mode cancels $(1-\rho^2)^{\pm 1/2}$ identically, and uniformly over all $(\mu_1, \mu_2) \in \R^2$,
+\begin{equation}\label{eq:C_theta_bound}
+  R_{\mathrm{dir}}(\rho; \mu_1, \mu_2) \;\le\; 1 + C_\Theta(v, h; \delta_\rho)\,\rho, \qquad
+  C_\Theta(v, h; \delta_\rho) \;:=\; \frac{\frac{8\pi^2 v}{h^2}\displaystyle\sum_{m_1, m_2 \neq 0} |m_1 m_2|\, q(v)^{(\frac{15}{16}-\delta_\rho)(m_1^2 + m_2^2)}}{\Bigl(\displaystyle\sum_{m \in \Z}(-1)^m q(v)^{m^2}\Bigr)^2}.
+\end{equation}
+Writing $C_\Theta(v, h) := C_\Theta(v, h; 0)$, the map $v \mapsto C_\Theta(v, h)$ is strictly decreasing on all $v \ge \frac{2h^2}{15\pi^2}$ (i.e., $v \ge \frac{8}{15\pi^2} \approx 0.05404$ for $h = 2$, covering all $p_0 \ge 0.06$, and $v \ge 0.01351$ for $h = 1$, with no upper cap on $v$).
+Moreover, for $\delta_\rho = o_y(1)$, replacing $\frac{15}{16}$ by $\frac{15}{16}-\delta_\rho$ multiplies $C_\Theta(v, h)$ by $1 + O_{p_0}(\delta_\rho) = 1 + o_y(1)$ uniformly on $v \ge v_0(1-o_y(1))$.
+Setting $C_\Theta(p_0) := \sup_{v \ge v_0} C_\Theta(v, 2)$, we have $C_\Theta(p_0) = C_\Theta(v_0, 2)$ for all $p_0 \ge 0.06$, explicitly $0.2813$ at $p_0 = 0.50$, $0.9981$ at $p_0 = 0.25$, and $33.5361$ at $p_0 = 0.10$ (while for even $y$, $h = 1$, $C_\Theta(v_0, 1) \le 0.040901$ already at $p_0 = 0.10$).
+\end{proposition}
+
+\begin{proof}
+Applying the $2$D Poisson summation formula to the bivariate Gaussian kernel $\exp(-\frac{1}{2}z^\top \Sigma_\rho^{-1} z)$ with $\Sigma_\rho = \sigma^2\bigl(\begin{smallmatrix} 1 & \rho \\ \rho & 1\end{smallmatrix}\bigr)$ gives $\sqrt{\det(2\pi\Sigma_\rho)} = 2\pi\sigma^2(1-\rho^2)^{1/2}$, which cancels $(1-\rho^2)^{-1/2}$ identically in the numerator of~\eqref{eq:R_dir}, while the $1$D Poisson factors $(\sqrt{2\pi}\sigma)^2$ cancel in numerator and denominator.
+This proves the exact identity $R_{\mathrm{dir}} = \Theta_{12}/(\Theta_1\Theta_1)$.
+For the upper bound, observe that $\Theta_{12}(0; \mu_1, \mu_2) = \Theta_1(\mu_1)\Theta_1(\mu_2)$ identically, and every mode with $m_1 = 0$ or $m_2 = 0$ is independent of $\rho$.
+Differentiating $\Theta_{12}(r; \mu_1, \mu_2)$ in $r \in [0, \rho]$ and using $2|m_1 m_2| \le m_1^2 + m_2^2$ with $r \le \frac{1}{16} + \delta_\rho$ gives
+\[
+  \bigl|\Theta_{12}(\rho) - \Theta_1(\mu_1)\Theta_1(\mu_2)\bigr| \;\le\; \rho \cdot (2|\ln q(v)|)\sum_{m_1, m_2 \neq 0}|m_1 m_2|\, q(v)^{(\frac{15}{16} - \delta_\rho)(m_1^2 + m_2^2)}.
+\]
+Since $\Theta_1(\mu) \ge \Theta_1(h/2) = \sum_{m \in \Z}(-1)^m q(v)^{m^2} = \prod_{k \ge 1}(1-q(v)^{2k})(1-q(v)^{2k-1})^2 > 0$ for all $\mu \in \R$ by the Jacobi triple product, dividing by $\Theta_1(\mu_1)\Theta_1(\mu_2)$ yields~\eqref{eq:C_theta_bound}.
+For monotonicity, as $v$ increases $q(v)$ strictly decreases, so the Jacobi triple product in the denominator strictly increases; meanwhile, each numerator summand $v\, q(v)^{\frac{15}{16}(m_1^2+m_2^2)} = v\exp(-\frac{15\pi^2}{4h^2}(m_1^2+m_2^2)v)$ with $m_1, m_2 \neq 0$ (hence $m_1^2+m_2^2 \ge 2$) has derivative $(1 - \frac{15\pi^2}{4h^2}(m_1^2+m_2^2)v)e^{-\dots} \le (1 - \frac{15\pi^2}{2h^2}v)e^{-\dots} < 0$ for all $v > \frac{2h^2}{15\pi^2}$ (with no upper cap on $v$), and smoothness in $(v, \delta_\rho)$ yields $C_\Theta(v, h; \delta_\rho) = (1 + O_{p_0}(\delta_\rho))C_\Theta(v, h)$ uniformly on $v \ge v_0(1-o_y(1))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hyp41_43}(2)]
+We split $\sum_{t_1, t_2} \Prob(A_{S,t_1} \cap A_{S',t_2} \mid x)$ into three degree regimes:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Bulk degrees} $|t_j - \bar{\mu}_j| \le \sqrt{30\log y}$ ($j = 1, 2$):
+  First expand both the single-copy tilting cost $g_j(\Delta_j) := -\Lambda_j^{(\bar{\mu}_j+\Delta_j)}(\eta_j^*(\Delta_j))$ and the single-copy determinant factor $(\det\widetilde{A}_j^{(t_j)})^{-1/2}$ in~\eqref{eq:thm1_llt_asym} on $|\Delta_j| \le \sqrt{30\log y}$.
+  By the envelope theorem, $g_j(0) = \Phi_{\mathrm{type}, j}$, $g_j'(0) = -\sum_{u}\eta_{j,u}^{(0)} = O_{p_0}(y L^2 w^2) = O_{p_0}(1)$ (by Lemma~\ref{lem:convex_coupling}), and $g_j''(\Delta_j) = \one^\top A_j(\widetilde{P}_j(\Delta_j))^{-1}\one = \sigma^{-2}(1 + O_{p_0}(Lw + y^{-1}\sqrt{\log y}))$, where $\sigma^2 := 2\bar{v}_B\frac{y-1}{y}$ is the common box variance.
+  Meanwhile, varying $t_j = \bar{\mu}_j + \Delta_j$ shifts each tilted edge variance by $\partial_{\Delta_j}\tilde{v}_{j,e} = \frac{1-2\bar{p}_B}{\bar{v}_B(y-1)}\tilde{v}_{j,e}(1 + O_{p_0}(Lw + |\Delta_j|/y))$, so Jacobi's formula (with $\sum_e \tilde{v}_{j,e}(e_u+e_v)^\top(\widetilde{A}_j^{(t_j)})^{-1}(e_u+e_v) = \mathrm{Tr}(I_y) = y$) produces the $\Theta_{p_0}(1)$ linear determinant drift
+  \begin{align*}
+    -\frac{1}{2}\ln\frac{\det\widetilde{A}_j^{(t_j)}}{\det\widetilde{A}_j^{(0)}}
+    &\;=\; -\frac{1-2\bar{p}_B}{2\bar{v}_B}\frac{y}{y-1}\,\Delta_j + O_{p_0}\!\left(Lw|\Delta_j| + \frac{\Delta_j^2}{y}\right) \\
+    &\;=\; \frac{\delta_{\det}}{\sigma^2}\,\Delta_j + o_y(1),
+  \end{align*}
+  where $\delta_{\det} := -(1 - 2\bar{p}_B) \in (-1, 1)$.
+  Absorbing $\frac{\delta_{\det}}{\sigma^2}\Delta_j$ into the single-copy Gaussian exponent yields
+  \begin{align*}
+    -\Phi_{\mathrm{cost}, j}(t_j) - \frac{1}{2}\ln\frac{\det\widetilde{A}_j^{(t_j)}}{\det\widetilde{A}_j^{(0)}}
+    &\;=\; -\Phi_{\mathrm{type}, j} - \frac{(t_j - \tilde{\mu}_j)^2}{2\sigma^2} \\
+    &\qquad + \frac{(\delta\mu_j + \delta_{\det})^2}{2\sigma^2} + o_y(1)
+  \end{align*}
+  uniformly on $|\Delta_j| \le \sqrt{30\log y}$, shifting the single-copy mean to $\tilde{\mu}_j := \bar{\mu}_j + \delta\mu_j + \delta_{\det}$ with $\delta\mu_j := -\sigma^2 g_j'(0) = O_{p_0}(y L^2 w^2)$ (the $t_j$-independent constants cancel identically between numerator and denominator, while the $O_{p_0}(y^{-1}\sqrt{\log y})$ cumulant variation is $o_y(1)$).
+  Substituting $\Delta_j = \tilde{\Delta}_j + \delta\mu_j + \delta_{\det}$ ($\tilde{\Delta}_j := t_j - \tilde{\mu}_j$) into~\eqref{eq:dlambda_split} and~\eqref{eq:det_ratio_ub} transforms $\frac{\rho'_{12}}{\sigma^2}\Delta_1\Delta_2 + (\lambda+\beta)^\top\Delta$ into $\frac{\rho'_{12}}{\sigma^2}\tilde{\Delta}_1\tilde{\Delta}_2 + \tilde{\lambda}^\top\tilde{\Delta} + C_{\mathrm{shift}}$, where $\tilde{\lambda}_j := \lambda_j^{\mathrm{eff}} + \beta_j^{\mathrm{eff}}$ with $\lambda_j^{\mathrm{eff}} := \lambda_j + \frac{\rho'_{12}}{\sigma^2}\delta\mu_{3-j} = \lambda_j + O_{p_0}(Lw\cdot\frac{\kappa^2 Lw}{y})$ and $\beta_j^{\mathrm{eff}} := \beta_j + \frac{\rho'_{12}}{\sigma^2}\delta_{\det}$ obeying $|\beta_j^{\mathrm{eff}}| \le \frac{7.51}{\bar{v}_B}\rho_{12}$ (as $|\frac{\rho'_{12}}{\sigma^2}\delta_{\det}| \le \frac{0.51}{\bar{v}_B}\rho_{12}$ for large $y$), and the constant shift obeys
+  \[
+    C_{\mathrm{shift}} \;\le\; \frac{0.51}{v_0}x^2 + \frac{14}{v_0}x^2 + \frac{2.01}{v_0}\frac{\kappa^2}{y}Lw + o(L^2\kappa^2 w^2),
+  \]
+  comprising $\frac{\rho'_{12}}{\sigma^2}\delta_{\det}^2 \le \frac{0.51}{v_0}x^2$, $|(\beta_1+\beta_2)\delta_{\det}| \le \frac{14}{v_0}x^2$, and $|(\lambda_1+\lambda_2)\delta_{\det}| \le \frac{2.01}{v_0}\frac{\kappa^2}{y}Lw$, while every $\delta\mu_j$-cross-term ($\frac{\rho'_{12}}{\sigma^2}\delta\mu_1\delta\mu_2$, $\frac{\rho'_{12}}{\sigma^2}(\delta\mu_1+\delta\mu_2)\delta_{\det}$, $\lambda^\top\delta\mu$, and $\beta^\top\delta\mu$) is $O_{p_0}((L^2 w^2 + Lw + y^{-1})L^2\kappa^2 w^2) = o(L^2\kappa^2 w^2)$.
+  Note also that $O_{p_0}(Lw\cdot\rho_{12}(\Delta_1^2+\Delta_2^2) + \frac{\kappa^2}{y^3}(|\Delta_1|^3+|\Delta_2|^3) + \frac{\rho_{12}\log y}{y}) = O_{p_0}(y^{-1/2}\log y) = o_y(1)$ on bulk degrees.
+
+  Now combine the single-copy quadratic terms $-\frac{\tilde{\Delta}_1^2 + \tilde{\Delta}_2^2}{2\sigma^2}$ with $+\frac{\rho'_{12}}{\sigma^2}\tilde{\Delta}_1\tilde{\Delta}_2 + \tilde{\lambda}^\top\tilde{\Delta}$: setting $\Sigma_{\mathrm{eff}} := \tilde{\sigma}^2\bigl(\begin{smallmatrix} 1 & \rho'_{12} \\ \rho'_{12} & 1 \end{smallmatrix}\bigr)$ with $\tilde{\sigma}^2 := \frac{\sigma^2}{1 - (\rho'_{12})^2} \ge \sigma^2$, completing the square shifts the numerator bivariate mean to $\tilde{\mu}' := \tilde{\mu} + \Sigma_{\mathrm{eff}}\tilde{\lambda}$:
+  \[
+    -\frac{1}{2}\tilde{\Delta}^\top\Sigma_{\mathrm{eff}}^{-1}\tilde{\Delta} + \tilde{\lambda}^\top\tilde{\Delta} \;=\; -\frac{1}{2}\bigl(\tilde{\Delta} - \Sigma_{\mathrm{eff}}\tilde{\lambda}\bigr)^\top\Sigma_{\mathrm{eff}}^{-1}\bigl(\tilde{\Delta} - \Sigma_{\mathrm{eff}}\tilde{\lambda}\bigr) + \frac{1}{2}\tilde{\lambda}^\top\Sigma_{\mathrm{eff}}\tilde{\lambda}.
+  \]
+  To bound $\frac{1}{2}\tilde{\lambda}^\top\Sigma_{\mathrm{eff}}\tilde{\lambda}$:
+  using $|\lambda_j^{\mathrm{eff}}| \le \frac{x\kappa Lw}{\bar{v}_B}(1+o(1))$, $\frac{1}{2}(\lambda^{\mathrm{eff}})^\top\Sigma_{\mathrm{eff}}\lambda^{\mathrm{eff}} \le \frac{\bar{v}_B(1+\rho'_{12})}{1-(\rho'_{12})^2}\cdot 2\frac{x^2\kappa^2 L^2 w^2}{\bar{v}_B^2}(1+o(1)) \le \frac{0.15\,L^2}{v_0}\kappa^2 w^2$ (since $\frac{2(1+1/16)}{16(1-1/256)} = 0.1333 < 0.15$);
+  using $|\beta_j^{\mathrm{eff}}| \le \frac{7.51}{\bar{v}_B}\rho_{12}$, $\frac{1}{2}(\beta^{\mathrm{eff}})^\top\Sigma_{\mathrm{eff}}\beta^{\mathrm{eff}} \le 1.07\,\bar{v}_B\cdot 2\frac{7.51^2}{\bar{v}_B^2}\rho_{12}^2 \le \frac{7.55}{v_0}x^2 < \frac{7.6}{v_0}x^2$ (since $\frac{2.14\times 7.51^2}{16} = 7.5435 < 7.6$);
+  by Cauchy--Schwarz with $\varepsilon = 1/3$, $\frac{1}{2}\tilde{\lambda}^\top\Sigma_{\mathrm{eff}}\tilde{\lambda} \le \frac{4}{3}\cdot\frac{0.15 L^2}{v_0}\kappa^2 w^2 + 4\cdot\frac{7.6}{v_0}x^2 = \frac{0.20\,L^2}{v_0}\kappa^2 w^2 + \frac{30.4}{v_0}x^2$.
+
+  Next, extending the positive numerator Gaussian sum to all $(t_1, t_2) \in (h_y\Z)^2$ and comparing it with the unshifted single-copy denominator sums (mean $\tilde{\mu}_j$, variance $\sigma^2$) via $2$D and $1$D Poisson summation (note that truncating each $1$D single-copy denominator sum from all $t_j \in h_y\Z$ to the bulk window $|\Delta_j| \le \sqrt{30\log y}$ incurs only a Gaussian tail error $O(y^{-15/\sigma^2} e^{O_{p_0}(\sqrt{\log y})}) = O(y^{-29}) = o_y(1)$, since $\sigma^2 \le 1/2$ and $|\tilde{\mu}_j - \bar{\mu}_j| = O_{p_0}(1)$) produces the zero-mode normalization factor
+  \[
+    \frac{\tilde{\sigma}^2\bigl(1-(\rho'_{12})^2\bigr)^{1/2}}{\sigma^2(1-\rho_{12}^2)^{1/2}} \;=\; \frac{1 + O_{p_0}((Lw + y^{-1})\rho_{12})}{1 - (\rho'_{12})^2} \;\le\; \bigl(1 + o_y(1)\bigr)\,e^{0.07\,x^2}
+  \]
+  times the exact three-factor discrete theta ratio
+  \begin{align*}
+    \frac{\tilde{\Theta}_{12}(\rho'_{12}; \tilde{\mu}'_1, \tilde{\mu}'_2)}{\Theta_1(\tilde{\mu}_1)\Theta_1(\tilde{\mu}_2)}
+    &\;=\; \frac{\tilde{\Theta}_{12}(\rho'_{12}; \tilde{\mu}'_1, \tilde{\mu}'_2)}{\tilde{\Theta}_1(\tilde{\mu}'_1)\tilde{\Theta}_1(\tilde{\mu}'_2)} \\
+    &\qquad \cdot \prod_{j=1}^2 \frac{\tilde{\Theta}_1(\tilde{\mu}'_j)}{\tilde{\Theta}_1(\tilde{\mu}_j)}
+    \cdot \prod_{j=1}^2 \frac{\tilde{\Theta}_1(\tilde{\mu}_j)}{\Theta_1(\tilde{\mu}_j)}.
+  \end{align*}
+  We bound each of the three factors explicitly:
+  (a)~for the $2$D Jacobi-theta factor, since $\tilde{v} := \tilde{\sigma}^2/2 = \frac{\bar{v}_B(1-y^{-1})}{1-(\rho'_{12})^2} \ge v_0(1-o_y(1))$ and $\rho'_{12} \le \frac{1}{16} + \delta_\rho$ with $\delta_\rho = O_{p_0}(Lw + y^{-1}) = o_y(1)$, Proposition~\ref{prop:2d_poisson} yields
+  \[
+    \frac{\tilde{\Theta}_{12}(\rho'_{12}; \tilde{\mu}'_1, \tilde{\mu}'_2)}{\tilde{\Theta}_1(\tilde{\mu}'_1)\tilde{\Theta}_1(\tilde{\mu}'_2)}
+    \;\le\; 1 + C_\Theta(\tilde{v}, h_y; \delta_\rho)\,\rho'_{12}
+    \;\le\; \bigl(1 + o_y(1)\bigr)\exp\!\bigl(1.2\,C_\Theta(p_0)\,x^2\bigr);
+  \]
+  (b)~for the middle $1$D theta mean-shift factor, by $1$D Poisson summation $\tilde{\Theta}_1(\mu) = \frac{h_y}{\sqrt{2\pi}\tilde{\sigma}}\sum_{t \in h_y\Z}\exp(-\frac{(t-\mu)^2}{2\tilde{\sigma}^2})$ is $h_y$-periodic and even with logarithmic derivative $(\ln\tilde{\Theta}_1)'(\mu) = \tilde{\sigma}^{-2}\E_{T \sim \mu}[T - \mu]$.
+  On $\mu \in [0, h_y/2]$, every factor of the Jacobi triple product $\tilde{\Theta}_1(\mu) = \prod_{k \ge 1}(1-\tilde{q}^{2k})(1 + 2\tilde{q}^{2k-1}\cos(2\pi\mu/h_y) + \tilde{q}^{4k-2})$ is decreasing, so $(\ln\tilde{\Theta}_1)'(\mu) \le 0$; meanwhile, pairing $t = kh_y$ with $-kh_y$ for every $k \ge 1$ gives $e^{-(kh_y-\mu)^2/(2\tilde{\sigma}^2)} \ge e^{-(-kh_y-\mu)^2/(2\tilde{\sigma}^2)}$ and thus $\E_{T \sim \mu}[T] \ge 0$, whence $\E_{T \sim \mu}[T - \mu] \ge -\mu \ge -h_y/2$.
+  By periodicity and evenness, $|(\ln\tilde{\Theta}_1)'(\mu)| \le \frac{h_y}{2\tilde{\sigma}^2} \le \frac{1}{\tilde{\sigma}^2}$ uniformly over all $\mu \in \R$.
+  Since $\tilde{\mu}' - \tilde{\mu} = \Sigma_{\mathrm{eff}}\tilde{\lambda}$ obeys $|\tilde{\mu}'_1 - \tilde{\mu}_1| + |\tilde{\mu}'_2 - \tilde{\mu}_2| \le \tilde{\sigma}^2(1+\rho'_{12})(|\tilde{\lambda}_1|+|\tilde{\lambda}_2|)$ and $1+\rho'_{12} \le \frac{17}{16}(1+o(1))$, we obtain
+  \begin{align*}
+    \prod_{j=1}^2 \frac{\tilde{\Theta}_1(\tilde{\mu}'_j)}{\tilde{\Theta}_1(\tilde{\mu}_j)}
+    &\;\le\; \exp\!\left(\frac{|\tilde{\mu}'_1 - \tilde{\mu}_1| + |\tilde{\mu}'_2 - \tilde{\mu}_2|}{\tilde{\sigma}^2}\right) \\
+    &\;\le\; \exp\!\bigl((1+\rho'_{12})(|\tilde{\lambda}_1|+|\tilde{\lambda}_2|)\bigr)
+    \;\le\; \exp\!\left(\frac{2.13}{v_0}\frac{\kappa^2}{y}Lw + \frac{16.0}{v_0}x^2\right)
+  \end{align*}
+  for all sufficiently large $y$ (since $\frac{17}{8} = 2.125 < 2.13$ and $\frac{17}{16}\cdot 15.02 = 15.95875 < 16.0$); and
+  (c)~for the $1$D theta variance-shift ratio $\prod_{j=1}^2\frac{\tilde{\Theta}_1(\tilde{\mu}_j)}{\Theta_1(\tilde{\mu}_j)}$, for each $\mu \in \R$, taking the nearest $t_0 \in h_y\Z$ ($|t_0-\mu| \le h_y/2 \le 1$) and writing $a := \frac{(t_0-\mu)^2}{2\sigma^2} \le \frac{1}{4v_0}(1+o(1))$ and $\delta_k := \frac{(t_0+h_y k-\mu)^2 - (t_0-\mu)^2}{2\sigma^2} \ge 0$ gives
+  \begin{align*}
+    \ln\frac{\tilde{\Theta}_1(\mu)}{\Theta_1(\mu)}
+    &\;=\; \frac{1}{2}\ln\bigl(1-(\rho'_{12})^2\bigr) + (\rho'_{12})^2 a + \ln\frac{\sum_{k\in\Z}e^{-(1-(\rho'_{12})^2)\delta_k}}{\sum_{k\in\Z}e^{-\delta_k}} \\
+    &\;\le\; (\rho'_{12})^2\Bigl(a + \sum_{k \neq 0}\delta_k e^{-(1-(\rho'_{12})^2)\delta_k}\Bigr).
+  \end{align*}
+  Since $u e^{-u} \le e^{-1}$ bounds $k = \pm 1$ by $\frac{2}{e(1-1/256)} < 0.74$ and for $|k| \ge 2$ we have $(1-(\rho'_{12})^2)\delta_k \ge \frac{255}{256}(|k|^2-|k|)$ summing to $< 0.58$, the sum is $< 1.35$, yielding $2\ln(\tilde{\Theta}_1/\Theta_1) \le (\frac{1}{2v_0}(1+o(1)) + 2.7)(\rho'_{12})^2 \le (\frac{0.04}{v_0} + 0.17)x^2$.
+
+  Finally, combining the determinant perturbation $\frac{22}{v_0}\frac{\kappa^2}{y}Lw$ from~\eqref{eq:det_ratio_ub}, the $1$D theta mean-shift cross-term $\frac{2.13}{v_0}\frac{\kappa^2}{y}Lw$, and the determinant-drift linear cross-term $\frac{2.01}{v_0}\frac{\kappa^2}{y}Lw$ and applying AM-GM against $0.70$ of the remaining slack in $C_2$ yields
+  \[
+    \frac{26.14}{v_0}\frac{\kappa^2}{y}Lw \;\le\; \frac{0.70\,L^2}{v_0}\kappa^2 w^2 + \frac{26.14^2}{2.80\,v_0}\frac{\kappa^2}{y^2} \;\le\; \frac{0.70\,L^2}{v_0}\kappa^2 w^2 + \frac{245}{v_0}\,x^2
+  \]
+  (as $26.14^2 / 2.80 = 244.0356 < 245$).
+  For the two-copy cumulant excess on bulk degrees, set $\varepsilon_{\mathrm{bulk}} := Lw + y^{-1}\sqrt{\log y}$ and let $\bar{p}_{\mathrm{tilt}}$ be the average tilted edge probability on $S \cup S'$ (with variance $\bar{v}_{\mathrm{tilt}} = \bar{v}_B(1 + O_{p_0}(\varepsilon_{\mathrm{bulk}})) \ge v_0(1 - o_y(1))$).
+  Every single-copy and two-copy tilted edge probability obeys $|\tilde{p}_e - \bar{p}_{\mathrm{tilt}}| = O_{p_0}(\varepsilon_{\mathrm{bulk}})$ and $|\tilde{v}_e - \bar{v}_B| = O_{p_0}(\varepsilon_{\mathrm{bulk}})$ uniformly on $S \cup S'$, so $\Delta A := \widetilde{A}_{12} - \bar{v}_B A_{12}^{\mathrm{hom}}$ splits into a block-diagonal part $\Delta D$ (on the $2\times 2$ diagonal blocks $\{u, y+u\}$ for $u \in I$ and $1\times 1$ diagonal entries on $A \cup B'$) with $\|\Delta D\|_\infty = O_{p_0}(\varepsilon_{\mathrm{bulk}} y)$ and an off-block part $\Delta E$ with $\|\Delta E\|_{\max} = O_{p_0}(\varepsilon_{\mathrm{bulk}})$.
+  Writing $\mathcal{A}^{-1} = \mathcal{D}_2^{-1} + \mathcal{R}$ for each $\mathcal{A} \in \{\bar{v}_B A_{12}^{\mathrm{hom}}, \widetilde{A}_{12}\}$ with its respective $2\times 2$ block-diagonal part $\mathcal{D}_2 \in \{\bar{v}_B D_2^{\mathrm{hom}}, \widetilde{D}_2\}$ (where $\|\mathcal{R}\|_{\max} = O_{p_0}(y^{-2})$ via $\mathcal{R} = -\mathcal{D}_2^{-1}(\mathcal{A} - \mathcal{D}_2)\mathcal{A}^{-1}$, $\|\mathcal{A} - \mathcal{D}_2\|_{\max} = O(1)$, and $\|\mathcal{D}_2^{-1}\|_\infty = \|\mathcal{A}^{-1}\|_1 = \|\mathcal{A}^{-1}\|_\infty = O_{p_0}(y^{-1})$ by Lemma~\ref{lem:banach_2copy}(b), and $\|\mathcal{R}\|_1 \le \|\mathcal{A}^{-1}\|_1 + \|\mathcal{D}_2^{-1}\|_1 = O_{p_0}(y^{-1})$), the resolvent identity
+  \[
+    \widetilde{A}_{12}^{-1} - (\bar{v}_B A_{12}^{\mathrm{hom}})^{-1}
+    \;=\; -\widetilde{A}_{12}^{-1}(\Delta D + \Delta E)(\bar{v}_B A_{12}^{\mathrm{hom}})^{-1}
+  \]
+  yields an additive entrywise difference of $O_{p_0}(\varepsilon_{\mathrm{bulk}} y^{-1})$ on the $2\times 2$ diagonal blocks (and $1\times 1$ diagonal entries on $A \cup B'$) and $O_{p_0}(\varepsilon_{\mathrm{bulk}} y^{-2})$ on all remaining off-diagonal entries (since the sole $O_{p_0}(\varepsilon_{\mathrm{bulk}} y^{-1})$ term $-\widetilde{D}_2^{-1}\Delta D(\bar{v}_B D_2^{\mathrm{hom}})^{-1}$ is strictly block-diagonal, while all cross-terms and off-block terms are $O_{p_0}(\varepsilon_{\mathrm{bulk}} y^{-2})$), which suffices for both the $O(y^2)$-term quartic and the $O(y^3)$/$O(y^4)$-term cubic-squared Wick contractions.
+  By multi-linear continuity of the quartic and cubic-squared Wick contractions together with Lemma~\ref{lem:schur_cumulants}(b) (where $\frac{3}{32\bar{v}_{\mathrm{tilt}}}x^2 \le \frac{0.10}{v_0}x^2$ for large $y$),
+  \begin{align*}
+    \Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2]
+    &\;=\; \Bigl(\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2]\Bigr)_{\mathrm{hom}}\!(\bar{p}_{\mathrm{tilt}}) \\
+    &\qquad + O_{p_0}\bigl(Lw + y^{-1}\sqrt{\log y}\bigr)
+    \;\le\; \frac{0.10}{v_0}\,x^2 + o_y(1),
+  \end{align*}
+  where the finite-$y$ homogeneous Wick sum differs from its $y \to \infty$ limiting rational function in Lemma~\ref{lem:schur_cumulants}(b) by $O_{p_0}(y^{-1})$ uniformly over all $2 \le \kappa \le 0.25\,y$ (since the rescaled finite-$y$ block inverse $y(A_{12}^{\mathrm{hom}})^{-1}$ matches its asymptotic block entries within $O(y^{-1})$ on $2\times 2$ diagonal blocks and $O(y^{-2})$ off-block---i.e., $O(y^{-2})$ and $O(y^{-3})$ unscaled---and discrete sums over $\kappa, y-\kappa$ differ from their continuum limits by $O(y^{-1})$), which is absorbed into the $O_{p_0}(Lw + y^{-1}\sqrt{\log y}) = o_y(1)$ remainder and hence into the $(1 + o_y(1))$ prefactor of~\eqref{eq:thm1_master_cor}.
+  Summing every contribution transparently---zero-sum Schur ($0.52\frac{\kappa^3}{y^2}$), 4D Schur ($2x^2$), cumulant excess ($\frac{0.10}{v_0}x^2$ above), zero-mode reparameterization ($0.07\,x^2$), $1$D theta variance shift ($(0.17 + \frac{0.04}{v_0})x^2$), determinant-drift constants ($\frac{0.51+14}{v_0}x^2$), $1$D theta mean shift ($\frac{16.0}{v_0}x^2$), effective linear tilt-shift ($\frac{30.4}{v_0}x^2$), combined AM-GM ($\frac{245}{v_0}x^2$, total $1/v_0$ coefficient $306.05 < 330$), $2$D Poisson ($1.2\,C_\Theta(p_0)x^2$), and type-type + linear shift + AM-GM ($\frac{(2.05+0.20+0.70)L^2}{v_0}\kappa^2 w^2 = \frac{2.95\,L^2}{v_0}\kappa^2 w^2 < \frac{3L^2}{v_0}\kappa^2 w^2$)---gives~\eqref{eq:thm1_master_cor} on the bulk regime with $C_1(p_0) := 3 + \frac{330}{v_0} + 1.2\,C_\Theta(p_0)$ and $C_2(p_0, L) := \frac{3L^2}{v_0}$.
+
+  \item \emph{Moderate degrees} $(t_1, t_2) \in \Omega_{\mathrm{deg}}$ with $\max(|\Delta_1|, |\Delta_2|) > \sqrt{30\log y}$:
+  Let $t_j^0 \in h_y\Z$ be the parity-admissible integer closest to $\bar{\mu}_j$ ($|t_j^0 - \bar{\mu}_j| \le 2$), with single-copy minimizer $\eta_j^{0*}$, so $\Prob(A_S \mid x) \ge \Prob(A_{S,t_1^0}\mid x)$ and $\Prob(A_{S'} \mid x) \ge \Prob(A_{S',t_2^0}\mid x)$.
+  Write $\tilde{\Delta}_j := t_j - t_j^0$ and evaluate $\Lambda_{12}^{(t_1,t_2)}$ at the shifted test point $\tilde{\eta}_j := \eta_j^{0*} + \alpha_j\one$ ($\alpha_j \in \R$).
+  Using global minimality $\Lambda_{12}^{(t_1,t_2)}(\eta_{12}^*) \le \Lambda_{12}^{(t_1,t_2)}(\tilde{\eta}_1, \tilde{\eta}_2)$, the global single-edge bound $\ln(1 - q + q e^{-s}) \le -q s + \frac{1}{8}s^2$ (since $\frac{d^2}{ds^2}\ln(1-q+qe^{-s}) = \tilde{q}(1-\tilde{q}) \le 1/4$), and $\sum_{v \neq u}\tilde{p}_{j,uv}^0 = t_j^0$ cancels $-\Phi_{\mathrm{type},1} - \Phi_{\mathrm{type},2}$ identically and gives
+  \begin{align*}
+    \Lambda_{12}^{(t_1,t_2)}(\eta_{12}^*) - \Lambda_1^{(t_1^0)}(\eta_1^{0*}) - \Lambda_2^{(t_2^0)}(\eta_2^{0*})
+    &\;\le\; \sum_{j=1}^2\Bigl(\tilde{\Delta}_j y\alpha_j + \frac{y(y-1)}{4}\alpha_j^2 + \tilde{\Delta}_j\sum_{u}\eta_{j,u}^{0*}\Bigr) \\
+    &\qquad + \sum_{e \in E_I} h_{p_e}(s_{1,e}^0+2\alpha_1,\, s_{2,e}^0+2\alpha_2).
+  \end{align*}
+  Because $\bigl|\frac{d}{d\tau}\ln(\tilde{p}_e(\tau)(1-\tilde{p}_e(\tau)))\bigr| = |1-2\tilde{p}_e(\tau)| \le 1$ identically, every mixed derivative obeys $0 \le \partial_{s_1}\partial_{s_2}h_{p_e} \le \min(\frac{1}{4}, e^{|\tau|}v_e) \le \min(\frac{1}{4}, 1.06\,v_e)$ for $|\tau| \le 0.05$ (ensured by taking $\delta_1(p_0) \le 0.005$ and $|\alpha_j| \le 2\delta_1$).
+  Integrating twice gives $|h_{p_e}(s_{1,e}^0+2\alpha_1, s_{2,e}^0+2\alpha_2)| \le \frac{1}{2}(\alpha_1^2+\alpha_2^2) + 1.06\,v_e(|s_{1,e}^0||s_{2,e}^0| + 2|\alpha_1||s_{2,e}^0| + 2|\alpha_2||s_{1,e}^0|)$.
+  Applying $2(1.06\,v_e)|\alpha_1||s_{2,e}^0| \le 2\alpha_1^2 + \frac{1}{2}(1.06\,v_e)^2(s_{2,e}^0)^2 \le 2\alpha_1^2 + 0.141\,v_e(s_{2,e}^0)^2$ (as $v_e \le 1/4$) and summing over $\binom{\kappa}{2} \le \frac{y^2}{32}$ edges of $E_I$ (using $(a+b)^2 \le 1.005\,a^2 + 201\,b^2$ on $|s_{j,e}^0| \le \frac{2Lw}{\bar{v}_j}(1+o(1)) + O_{p_0}(y^{-1})$ to obtain $v_e(s_{j,e}^0)^2 \le \frac{4.02\,L^2 w^2}{v_0}(1+o(1)) + O_{p_0}(y^{-2})$, together with $|\sum_u \eta_{j,u}^{0*}| = O_{p_0}(1)$) yields a total $\alpha_j^2$ coefficient at most $(\frac{1}{4} + \frac{5}{64})y^2 < \frac{1}{3}y^2$ and a type-type term at most $\frac{2.7\,L^2}{v_0}\kappa^2 w^2 + O_{p_0}(\frac{\kappa^2}{y^2})$ (as $2.684\times 1.005 = 2.6974 < 2.7$).
+  Setting $\alpha_j := -\frac{3\tilde{\Delta}_j}{2y}$ therefore yields
+  \begin{align*}
+    \Lambda_{12}^{(t_1,t_2)}(\eta_{12}^*) - \Lambda_1^{(t_1^0)}(\eta_1^{0*}) - \Lambda_2^{(t_2^0)}(\eta_2^{0*})
+    &\;\le\; -\frac{3}{4}(\tilde{\Delta}_1^2 + \tilde{\Delta}_2^2) + O_{p_0}\bigl(|\tilde{\Delta}_1| + |\tilde{\Delta}_2|\bigr) \\
+    &\qquad + \frac{2.7\,L^2}{v_0}\kappa^2 w^2 + O_{p_0}\!\left(\frac{\kappa^2}{y^2}\right).
+  \end{align*}
+  Moreover, across all of $\Omega_{\mathrm{deg}}$ every single-copy and two-copy tilted edge probability remains in $[\frac{1}{2}p_0, 1 - \frac{1}{2}p_0]$ (by Lemmas~\ref{lem:banach_tilt}(a) and~\ref{lem:banach_2copy}(b)) with uniform covariance scaling $\widetilde{A}_{12}^{-1} = O_{p_0}(y^{-1})$ on $2\times 2$ diagonal blocks and $O_{p_0}(y^{-2})$ off-diagonal, so the two-copy cumulant excess satisfies $\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2] = O_{p_0}(1)$ uniformly on $\Omega_{\mathrm{deg}}$ and is absorbed into the $e^{O_{p_0}(1)}$ prefactor below.
+  Combining this with~\eqref{eq:det_ratio_mod} (which absorbs $-\frac{1}{2}\ln(1-\rho_{12}^2)$, the $|t_j^0 - \bar{\mu}_j| \le 2$ shift, and the single-copy determinant shift into its $O_{p_0}(1 + |\Delta_1| + |\Delta_2|)$ term) and $\frac{22}{v_0}\frac{\kappa^2}{y}Lw \le \frac{0.25\,L^2}{v_0}\kappa^2 w^2 + \frac{484}{v_0}\frac{\kappa^2}{y^2}$ (where $2.7+0.25 < 3$ and $\frac{484}{v_0}\frac{\kappa^2}{y^2} = O_{p_0}(1)$), the $O_{p_0}(1 + |\Delta_1| + |\Delta_2|)$ terms are $o(\tilde{\Delta}_1^2 + \tilde{\Delta}_2^2)$ on $\max(|\Delta_1|,|\Delta_2|) > \sqrt{30\log y}$, so summing over the $\le y^2$ moderate pairs contributes at most $y^2 e^{-\frac{3}{4}\cdot 30\log y + O_{p_0}(1)} = O_{p_0}(y^{-20})$ times the bound in~\eqref{eq:thm1_master_cor}.
+
+  \item \emph{Extreme degrees} $|t_j - \bar{\mu}_j| > \delta_1 y$:
+  In any $t_j$-regular subgraph $G[S]$, the total edge count $e(G[S]) = \frac{1}{2} y t_j$ deviates from its expectation $\frac{1}{2}y\bar{\mu}_j$ by at least $\frac{1}{2}\delta_1 y^2$.
+  By Hoeffding's inequality on $\binom{y}{2}$ independent edges, $\Prob(|e(G[S]) - \E e(G[S])| \ge \frac{1}{2}\delta_1 y^2 \mid x) \le 2\exp(-\delta_1^2 y^2)$, which beats $\Prob(A_S \mid x)\,\Prob(A_{S'} \mid x) \ge \exp(-O(y\log y))$ super-exponentially.
+\end{enumerate}
+Summing (i)--(iii) establishes~\eqref{eq:thm1_master_cor} uniformly for all $2 \le \kappa \le 0.25\,y$.
+When $\kappa \le y/\sqrt{\log n}$ and $y w^2 = O(1)$, the exponent in~\eqref{eq:thm1_master_cor} is at most $(\frac{0.52}{\sqrt{\log n}} + \frac{C_1}{y} + C_2 y w^2)\frac{\kappa^2}{y} \le C\frac{\kappa^2}{y}$, proving Hypothesis~4.3~\eqref{eq:hyp43_verbatim} verbatim and closing Levy's Theorem~1.4 unconditionally.
+\end{proof}
+
+%======================================================================
+\section{Proof of \texorpdfstring{Theorem~\ref{thm:sqrt_n}}{Theorem 1.3}: Self-Contained Range~3 and $\Omega(\sqrt{n})$ Upgrade}\label{sec:sqrt_n}
+%======================================================================
+
+To upgrade Levy's Theorem~1.4 from $n^{1/2-\varepsilon}$ to the sharp order $\Omega(\sqrt{n})$, we must control the high-overlap regime $\kappa \in (0.25\,y, y]$ (equivalently $d := y - \kappa \in [0, 0.75\,y)$) without incurring the $\kappa^{-d/2}$ loss of Levy's Lemma~4.8~\cite{levy2026lower}, which would restrict $c^*$ to $\approx 0.0144$.
+We establish a completely self-contained $2$-step conditional bound yielding $d^{-y/2}$ decay across the entire range $d \in [1, 0.75\,y]$.
+
+\subsection{Self-Contained 10-Line Two-Step Range~3 Bound}\label{sec:range3}
+
+First we record an elementary three-line half-space inequality for cosine sums.
+
+\begin{lemma}[Half-space Cosine-Sum inequality]\label{lem:halfspace_cos}
+For every integer $d \ge 2$ and every $\theta \in \R^d$ satisfying $C(\theta) := \sum_{a=1}^d \cos\theta_a \ge 0$,
+\begin{equation}\label{eq:halfspace_cos}
+  \sum_{1 \le a < b \le d}\bigl(1 - \cos(\theta_a + \theta_b)\bigr) \;\ge\; \frac{d-2}{2}\sum_{a=1}^d (1 - \cos\theta_a).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $u_a := \cos\theta_a \in [-1, 1]$, $C := \sum_{a=1}^d u_a \ge 0$, and $S := \sum_{a=1}^d \sin\theta_a$.
+By the exact identity~\eqref{eq:cos_sum_exact} on $d$ coordinates,
+\[
+  \sum_{1 \le a < b \le d}\bigl(1 - \cos(\theta_a + \theta_b)\bigr) \;=\; \frac{1}{2}\bigl(d^2 - C^2 + S^2\bigr) - \sum_{a=1}^d (1 - u_a^2).
+\]
+Since $S^2 \ge 0$ and $\sum_{a=1}^d (1 - \cos\theta_a) = d - C$, subtracting $\frac{d-2}{2}(d - C)$ from the lower bound $\frac{1}{2}(d^2 - C^2) - \sum_{a=1}^d (1 - u_a^2)$ gives
+\[
+  \frac{1}{2}\Bigl(d(d-C) + C(d-C) - 2d + 2\sum_{a=1}^d u_a^2 - (d-2)(d-C)\Bigr)
+  \;=\; \frac{1}{2}\Bigl(C(d - C - 2) + 2\sum_{a=1}^d u_a^2\Bigr).
+\]
+By Cauchy--Schwarz, $\sum_{a=1}^d u_a^2 \ge C^2/d$, whence
+\[
+  C(d - C - 2) + 2\sum_{a=1}^d u_a^2 \;\ge\; C(d - C - 2) + \frac{2C^2}{d} \;=\; \frac{C(d - 2)(d - C)}{d} \;\ge\; 0,
+\]
+because $C \ge 0$, $d \ge 2$, and $C \le d$.
+Multiplying by $\frac{1}{2}$ establishes~\eqref{eq:halfspace_cos} identically.
+\end{proof}
+
+\begin{proposition}[Self-contained 2-step Range~3 upper bound]\label{prop:range3_2step}
+Let $S, S' \subseteq B$ have $|S|=|S'|=y$, $I = S \cap S'$ of size $\kappa = y - d$ with $d \in \{1,\dots,y-1\}$, and $v_{\min} := \min_{e \subset S'} p_e(1-p_e) \ge v_0$.
+Then conditional on any realization of $x$:
+\begin{equation}\label{eq:range3_2step}
+  \Prob(A_{S'} \mid A_S, x) \;\le\; U(d) \;:=\; \begin{cases}
+    2(1 - p_0)^{y-1}, & d = 1, \\[3pt]
+    3\bigl(p_0^2 + (1-p_0)^2\bigr)^{y-2}, & d = 2, \\[3pt]
+    2(d+1)\bigl(e^{-\lambda_B} I_0(\lambda_B)\bigr)^d \bigl(e^{-\lambda_I} I_0(\lambda_I)\bigr)^{y-d}, & d \ge 3,
+  \end{cases}
+\end{equation}
+where $\lambda_B := \frac{1}{2}v_{\min}(d-2)$, $\lambda_I := v_{\min} d$, and $I_0(\lambda) := \frac{1}{\pi}\int_0^\pi e^{\lambda\cos\theta}\,d\theta$ is the modified Bessel function of order $0$, which satisfies $e^{-\lambda}I_0(\lambda) \le \min\bigl\{1,\, \sqrt{\pi/(8\lambda)}\bigr\}$ for all $\lambda > 0$.
+\end{proposition}
+
+\begin{proof}
+Condition on the entire induced subgraph $G[S]$ (which fixes $G[I]$ and hence every internal degree $d_I(u)$ for $u \in I$, and is independent of all edges incident to $B' := S' \setminus I$).
+Let $u_0 \in I$ be any fixed vertex.
+For $G[S']$ to be $t$-regular, $t$ must equal $d_I(u_0) + \deg(u_0, B')$, so $t$ can take at most $d + 1$ feasible values $t \in \{d_I(u_0), \dots, d_I(u_0) + d\}$.
+Fix any such feasible $t$.
+For $d \in \{1, 2\}$, we bound $\Prob(A_{S',t} \mid G[I])$ directly using only the boundary edges $E(I, B')$: because the $y - d$ star neighborhoods $\{u\} \times B'$ ($u \in I$) are mutually edge-disjoint and independent of $G[I]$ (and of $G[S]$), the boundary degrees $\deg(u, B') = \sum_{b \in B'} X_{ub}$ are independent Poisson-binomial variables conditional on $G[I]$.
+For $d = 1$, $\Prob(\deg(u, B') = t - d_I(u) \mid G[I]) \le \max\{p_{ub}, 1-p_{ub}\} \le 1 - p_0$ for each $u \in I$, giving $(1-p_0)^{y-1}$ per feasible $t$ and hence $2(1-p_0)^{y-1}$ after summing over the at most $2$ feasible values of $t$.
+For $d = 2$, for any $p_1, p_2 \in [p_0, 1-p_0]$, the maximum point probability of $\mathrm{Ber}(p_1)+\mathrm{Ber}(p_2)$ is
+\[
+  \max\bigl\{(1-p_1)(1-p_2),\; p_1(1-p_2)+(1-p_1)p_2,\; p_1 p_2\bigr\} \;\le\; p_0^2 + (1-p_0)^2 \;\le\; 1 - p_0,
+\]
+giving $(p_0^2+(1-p_0)^2)^{y-2}$ per feasible $t$ and hence $3(p_0^2+(1-p_0)^2)^{y-2}$ after summing over the at most $3$ feasible values of $t$.
+
+For $d \ge 3$, note that $A_{S',t} = \{\deg(u, B') = t - d_I(u)\;\forall u \in I\} \cap \{d_{B'}(b) = t - \deg(b, I)\;\forall b \in B'\}$, and apply the tower property in two steps:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Step~1 (Internal edges $E(B')$, conditioned on $(G[I], E(I, B'))$):} Condition on both $G[I]$ and the bipartite edge set $E(I, B')$, which fixes the required internal degrees $r_b := t - \deg(b, I)$ for every $b \in B'$.
+  Because $G[B']$ is independent of $(G[I], E(I, B'))$ (and of $G[S]$), Fourier inversion and $|\psi_p(z)| \le e^{-v_{\min}(1-\cos z)}$ give
+  \[
+    \Prob\bigl(d_{B'}(b) = r_b\;\forall b \in B' \mid G[I], E(I, B')\bigr) \;\le\; (2\pi)^{-d}\int_{[-\pi,\pi]^d} \exp\!\Bigl(-v_{\min}\sum_{a < b}(1 - \cos(\theta_a+\theta_b))\Bigr)\, d\theta.
+  \]
+  The integrand is invariant under $\theta \mapsto \theta + \pi\one_{B'}$, which negates $C(\theta) = \sum_{a \in B'}\cos\theta_a$, so the integral equals twice its restriction to the half-space $\{C(\theta) \ge 0\}$.
+  Applying Lemma~\ref{lem:halfspace_cos} on $\{C(\theta) \ge 0\}$ decouples the $d$ coordinates completely, yielding
+  \[
+    \Prob\bigl(d_{B'}(b) = r_b\;\forall b \in B' \mid G[I], E(I, B')\bigr) \;\le\; 2\left(\frac{1}{2\pi}\int_{-\pi}^\pi e^{-\frac{1}{2}v_{\min}(d-2)(1-\cos\theta)}\, d\theta\right)^d \;=\; 2\bigl(e^{-\lambda_B} I_0(\lambda_B)\bigr)^d
+  \]
+  uniformly over every realization of $(G[I], E(I, B'))$.
+  \item \textbf{Step~2 (Boundary edges $E(I, B')$, conditioned on $G[I]$ alone):} Taking expectations over $E(I, B')$ conditional on $G[I]$ and pulling out the uniform Step~1 upper bound yields
+  \[
+    \Prob(A_{S',t} \mid G[I]) \;\le\; 2\bigl(e^{-\lambda_B} I_0(\lambda_B)\bigr)^d\,\Prob\bigl(\deg(u, B') = t - d_I(u)\;\forall u \in I \mid G[I]\bigr).
+  \]
+  Because the $y - d$ star neighborhoods $\{u\} \times B'$ ($u \in I$) are mutually edge-disjoint and independent of $G[I]$, the remaining probability factors into $y - d$ independent Poisson-binomial point probabilities, each bounded via Fourier inversion and $|\psi_p(\theta)| \le e^{-v_{\min}(1-\cos\theta)}$ by
+  \begin{align*}
+    \Prob\bigl(\deg(u, B') = t - d_I(u) \mid G[I]\bigr)
+    &\;\le\; \frac{1}{2\pi}\int_{-\pi}^{\pi} \prod_{b \in B'} |\psi_{p_{ub}}(\theta)|\, d\theta \\
+    &\;\le\; \frac{1}{2\pi}\int_{-\pi}^{\pi} e^{-v_{\min} d(1-\cos\theta)}\, d\theta \;=\; e^{-\lambda_I} I_0(\lambda_I),
+  \end{align*}
+  contributing $\bigl(e^{-\lambda_I} I_0(\lambda_I)\bigr)^{y-d}$.
+\end{itemize}
+Summing over the at most $d + 1$ feasible values of $t$ (and averaging over $G[S] \in A_S$) yields~\eqref{eq:range3_2step} rigorously.
+Finally, $1 - \cos\theta \ge \frac{2}{\pi^2}\theta^2$ on $[-\pi,\pi]$ gives $e^{-\lambda}I_0(\lambda) \le \frac{1}{2\pi}\int_{-\infty}^\infty e^{-2\lambda\theta^2/\pi^2}\, d\theta = \sqrt{\pi/(8\lambda)}$.
+\end{proof}
+
+Observe the decisive improvement over Levy's $\kappa^{-d/2}$ bound~\cite[Lemma~4.8]{levy2026lower}: in~\eqref{eq:range3_2step}, \emph{both} factors decay like $d^{-1/2}$, yielding $(C/\sqrt{d})^y = d^{-y/2}$ across all $d \in [3, 0.75\,y]$ rather than $\kappa^{-d/2}$.
+At $c^* = 1.57790$ for the Dyson--McKay slope $(0.25, 0.5)$, this unlocks a $109\times$ constant leap over our preliminary $\kappa^{-d/2}$ bound ($0.01441 \to 1.57790$; Figure~\ref{fig:range3_cstar}(a)).
+
+\subsection{Inverse-Probability Weighting, $w^2$-Cancellation, and Disjoint-Slice Amplification}\label{sec:disjoint_slices}
+
+Fix a slice width $w := \gamma y^{-1/2}$ ($\gamma > 0$) and partition $[0,1]$ into $J := \lfloor 1/w \rfloor = \Theta(n^{1/4})$ disjoint intervals $I_j := [(j-1)w, jw)$ ($1 \le j \le J$), with vertex slices $B_j := \{i \in [n] : x_i \in I_j\}$ and sizes $M_j := |B_j|$.
+Setting $\varepsilon_n := n^{-1/8}$, a simultaneous Chernoff bound over all $J$ slices shows that the good-type event
+\[
+  \mathcal{E}_{\mathrm{type}} \;:=\; \Bigl\{\forall j \in [J] : \bigl|M_j - w n\bigr| \le \varepsilon_n\,w n\Bigr\}
+\]
+holds with probability $1 - O(J \exp(-\Omega(w n \varepsilon_n^2))) = 1 - \exp(-\Omega(n^{1/2}))$ (with $\ln\frac{1}{1-\varepsilon_n} = O(n^{-1/8}) = o(1)$, valid for every $\delta > 0$).
+Crucially, conditional on $x$, the induced subgraphs $G[B_1], \dots, G[B_J]$ have disjoint vertex sets and are therefore \emph{mutually independent}!
+
+On each slice $B_j$, define the inverse-probability-weighted regular-subgraph count
+\begin{equation}\label{eq:X_tilde}
+  \widetilde{X}_j \;:=\; \sum_{S \subseteq B_j,\, |S|=y} \frac{\one_{A_S}}{\Prob(A_S \mid x)}, \qquad
+  \E[\widetilde{X}_j \mid x] \;=\; \binom{M_j}{y}.
+\end{equation}
+Why inverse-probability weighting? Because every pair $(S, S')$ with $|S \cap S'| = \kappa$ contributes exactly the normalized ratio $\frac{\Prob(A_S \cap A_{S'} \mid x)}{\Prob(A_S \mid x)\Prob(A_{S'} \mid x)}$ to $\frac{\E[\widetilde{X}_j^2 \mid x]}{(\E[\widetilde{X}_j \mid x])^2}$!
+Writing $H_j(\kappa) := \binom{y}{\kappa}\binom{M_j - y}{y - \kappa}/\binom{M_j}{y}$ for the hypergeometric overlap distribution with typical mean $\kappa_{\mathrm{typ}} := y^2/M_j \sim \frac{y^2}{w n}$, we decompose
+\begin{equation}\label{eq:second_moment_3ranges}
+  \frac{\E[\widetilde{X}_j^2 \mid x]}{(\E[\widetilde{X}_j \mid x])^2}
+  \;\le\; \underbrace{\sum_{\kappa=0}^{\lfloor 20\kappa_{\mathrm{typ}}\rfloor} H_j(\kappa)\,\mathcal{R}_j(\kappa)}_{\text{Range 1}}
+  \;+\; \underbrace{\sum_{\kappa=\lfloor 20\kappa_{\mathrm{typ}}\rfloor + 1}^{\lfloor 0.25\,y\rfloor} H_j(\kappa)\,\mathcal{R}_j(\kappa)}_{\text{Range 2}}
+  \;+\; \underbrace{\sum_{d=0}^{\lceil 0.75\,y\rceil - 1} H_j(y - d)\,\mathcal{R}_j(y - d)}_{\text{Range 3}},
+\end{equation}
+where $\mathcal{R}_j(\kappa) := \max_{|S \cap S'|=\kappa} \frac{\Prob(A_S \cap A_{S'}\mid x)}{\Prob(A_S\mid x)\Prob(A_{S'}\mid x)}$ (note that $\mathcal{R}_j(0) = \mathcal{R}_j(1) = 1$ identically because subgraphs sharing at most one vertex are edge-disjoint and independent given $x$, whereas Theorem~\ref{thm:hyp41_43}(2) starts at $\kappa \ge 2$).
+
+\paragraph{Exact $w^2$-cancellation and Ranges~1--2.}
+In Theorem~\ref{thm:hyp41_43}(2), the dominant inhomogeneous term in $\ln \mathcal{R}_j(\kappa)$ is $C_2(p_0, L)\,\kappa^2 w^2$.
+At the typical overlap $\kappa = \kappa_{\mathrm{typ}} \sim y^2/(nw)$, the slice width $w$ \emph{cancels identically}:
+\begin{equation}\label{eq:w2_cancel}
+  \kappa_{\mathrm{typ}}^2\, w^2 \;=\; \left(\frac{y^2}{n w}\right)^2 w^2 \;=\; \frac{y^4}{n^2}.
+\end{equation}
+Thus:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item For $y = \sqrt{n}/\omega(n)$ (Theorem~2A), $\kappa_{\mathrm{typ}}^2 w^2 = \omega(n)^{-4} \to 0$!
+  Since $\kappa_{\mathrm{typ}} = O(y^{1/2}/\omega(n)^2) = o(y^{2/3})$, we also have $\kappa_{\mathrm{typ}}^3 / y^2 = o(1)$.
+  By Poisson concentration of $H_j(\kappa)$ around $\kappa_{\mathrm{typ}}$, Range~1 equals $1 + o(1)$.
+  \item For $y = c\sqrt{n}$ (Theorem~2B), $\kappa_{\mathrm{typ}}^2 w^2 = c^4 = \Theta(1)$ while $\kappa_{\mathrm{typ}}^3 / y^2 = \Theta(n^{-1/4}) \to 0$.
+  Hence Range~1 is bounded by $(1+o(1))\exp(1.05\,C_2(p_0,L) c^4) = O_{p_0,L,c}(1)$, independent of $n$, since for any fixed $\varepsilon > 0$ (e.g.\ $(1+\varepsilon)^2 < 1.05$) the upper Range~1 tail $\kappa \in [\kappa_{\mathrm{typ}}(1+\varepsilon), 20\kappa_{\mathrm{typ}}]$ is crushed by hypergeometric concentration $\exp(-\Omega(\varepsilon^2 \kappa_{\mathrm{typ}})) = \exp(-\Omega(\varepsilon^2 n^{1/4}))$ against the $O_{p_0,L,c}(1)$ factor $\exp(400\,C_2 c^4)$.
+  \item In Range~2 ($\kappa \in [20\kappa_{\mathrm{typ}}, 0.25\,y]$), Stirling's inequality gives $H_j(\kappa) \le (e\kappa_{\mathrm{typ}}/\kappa)^\kappa$, so the per-overlap exponent $\frac{1}{\kappa}\ln(H_j(\kappa)\mathcal{R}_j(\kappa)) \le \ln(e\kappa_{\mathrm{typ}}/\kappa) + 0.52\frac{\kappa^2}{y^2} + C_2\gamma^2\frac{\kappa}{y} + o(1)$ is strictly convex in $\kappa$ and strictly negative at both endpoints ($\le -\ln(20/e) + o(1) < -1.99$ at $\kappa = 20\kappa_{\mathrm{typ}}$, and $-\frac{1}{2}\ln y + O(1) \to -\infty$ at $\kappa = 0.25\,y$ since $\kappa_{\mathrm{typ}}/y = O(y^{-1/2})$ and $0.52\times 0.25^2 = 0.0325 \ll \frac{1}{2}\ln y$).
+  Thus Range~2 is $o(1)$ for \emph{every} fixed $c > 0$!
+\end{itemize}
+
+\paragraph{Range~3 closure and Popoviciu worst-case drift.}
+For $d = y - \kappa \in [0, 0.75\,y]$, write $\mathcal{R}_j(y-d) \le U(d)/\min_{S \subseteq B_j}\Prob(A_S \mid x)$ with $U(0) := 1$ and $U(d)$ from Proposition~\ref{prop:range3_2step}.
+Let $v_j := W((j-\frac{1}{2})w, (j-\frac{1}{2})w)(1 - W((j-\frac{1}{2})w, (j-\frac{1}{2})w)) \in [v_0, 1/4]$ be the midpoint edge variance of slice $B_j$.
+For any $S \subseteq B_j$ of size $y$, every vertex degree expectation $\mu_u(S)$ lies in an interval of length at most $L w y$ (since $|W(x_u,x_v) - W(x_{u'},x_v)| \le Lw$), so by Popoviciu's inequality on bounded random variables,
+\[
+  \frac{1}{y}\sum_{u \in S}\bigl(\mu_u(S) - \bar{\mu}_S\bigr)^2 \;\le\; \frac{1}{4}(L w y)^2 \;=\; \frac{L^2\gamma^2}{4}\, y.
+\]
+Because on slice $B_j$ every tilted edge variance obeys $\tilde{v}_e = v_j \pm O_{p_0}(Lw) = v_j \pm O_{p_0}(y^{-1/2})$ (and choosing a parity-admissible $t$ within $2$ of $\bar{\mu}_S$ adds only $O_{p_0}(y^{-1})$ to the quadratic cost), applying~\eqref{eq:thm1_cost_bounds}--\eqref{eq:thm1_llt_asym} in Theorem~\ref{thm:hyp41_43}(1) directly gives the local midpoint constant $v_j$: for every $S \subseteq B_j$,
+\begin{equation}\label{eq:pS_lb_popoviciu}
+  \frac{1}{y}\ln \Prob(A_S \mid x) \;\ge\; -\frac{1}{2}\ln(2\pi v_j y) - \frac{L^2\gamma^2}{8 v_j} - o_y(1).
+\end{equation}
+Set $T_3(d) := H_j(y - d)\, U(d) / \min_{S \subseteq B_j}\Prob(A_S \mid x)$.
+At $d = 0$, $H_j(y) = \binom{M_j}{y}^{-1} \sim (y/(e M_j))^y$ with $M_j = (1+O(\varepsilon_n))wn$:
+for Theorem~2B ($y = c\sqrt{n}$), $M_j = (1+O(n^{-1/8}))\frac{\gamma}{c^2} y^{3/2}$, so
+\begin{equation}\label{eq:T3_d0}
+  \frac{1}{y}\ln T_3(0) \;\le\; \ln\!\left(\frac{c^2}{e\gamma}\right) + \frac{1}{2}\ln(2\pi v_j) + \frac{L^2\gamma^2}{8 v_j} + o_y(1) \;=\; 2\ln c - 1 - \phi_j(\gamma) + o_y(1),
+\end{equation}
+where $\phi_j(\gamma) := \ln\gamma - \frac{1}{2}\ln(2\pi v_j) - \frac{L^2\gamma^2}{8 v_j}$; choosing $\gamma = \gamma^*$ to maximize $\min_{v \in [v_0, 1/4]}\phi(\gamma; v)$ as in~\eqref{eq:cstar_formula} and setting $c = c_\delta(p_0, L) = \exp(\frac{1}{2}(1 + \phi^*(p_0,L) - \delta))$ forces $\frac{1}{y}\ln T_3(0) \le -\delta + o_y(1) < 0$ simultaneously on \emph{every} slice $j \in [J]$!
+Similarly, for Theorem~2A ($y = \lceil\sqrt{n}/\omega(n)\rceil$ with $\omega(n) \le \log n$), $M_j = (1+o(1))\gamma\,\omega(n)^2 y^{3/2}$ satisfies $\frac{\log M_j}{y} = O(\frac{\log y}{y})$ and adds an extra $-\ln(\omega(n)^2) \to -\infty$ to~\eqref{eq:T3_d0}.
+
+For $d \ge 1$, set the explicit cutoff $d_0 := \lfloor y/(\ln y)^2 \rfloor$.
+Since $H_j(y-d)/H_j(y) = \binom{y}{d}\binom{M_j-y}{d} \le \bigl(e^2 y M_j / d^2\bigr)^d = \exp(O(d\log y))$ (in both Theorems~2A and~2B, as $M_j \le O(y^{3/2}(\log n)^2)$):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item $d = 1$: $\frac{1}{y}\ln\frac{T_3(1)}{T_3(0)} = \ln(1-p_0) + O(\frac{\log y}{y}) < 0$, so $\frac{1}{y}\ln T_3(1) \le -\delta + \ln(1-p_0) + o(1)$ (explicitly $-0.3377$ at $p_0=0.25$, $-0.1554$ at $p_0=0.10$, and $-0.5608$ at $p_0=0.40$ at $\delta = 0.05$);
+  \item $d = 2$: $\frac{1}{y}\ln\frac{T_3(2)}{T_3(0)} = \ln(p_0^2 + (1-p_0)^2) + O(\frac{\log y}{y}) \le \ln(1-p_0) + o(1) < 0$;
+  \item $3 \le d \le d_0$: let $D_1(p_0)$ be a constant such that $e^{-\lambda_I}I_0(\lambda_I) \le 1/2$ for all $d > D_1$.
+  For $3 \le d \le D_1$, $\frac{1}{y}\ln\frac{T_3(d)}{T_3(0)} \le \ln(e^{-\lambda_I}I_0(\lambda_I)) + O(\frac{\log y}{y}) < 0$ strictly since $e^{-\lambda}I_0(\lambda) < 1$ for all $\lambda > 0$.
+  For $D_1 < d \le d_0$, using $e^{-\lambda_I}I_0(\lambda_I) \le 1/2$ and $e^{-\lambda_B}I_0(\lambda_B) \le 1$ in~\eqref{eq:range3_2step} directly gives $\ln U(d) \le -(y - d)\ln 2 + \ln(2d + 2)$, while $\ln(H_j(y-d)/H_j(y)) = O(d\ln y) = O(y/\ln y)$, yielding $\ln(T_3(d)/T_3(0)) \le -(y-d)\ln 2 + O(y/\ln y) \le -\frac{1}{2}y\ln 2 < 0$ uniformly across all $D_1 < d \le d_0 = \lfloor y/(\ln y)^2 \rfloor$;
+  \item $d_0 < d \le 0.75\,y$: writing $d = \alpha y$, we have $\ln d \ge \ln y - 2\ln\ln y$, $\ln U(d) \le -\frac{1}{2}y\ln d + O(y) \le -\frac{1}{2}y\ln y + y\ln\ln y + O(y)$, $-\ln\Prob(A_S \mid x) \le \frac{1}{2}y\ln y + O(y)$, and $\ln H_j(y-d) \le -\frac{1-\alpha}{2}y\ln y + O(y\ln\ln y)$ (covering both $M_j = \Theta(y^{3/2})$ in Theorem~2B and $M_j = \Theta(\omega(n)^2 y^{3/2})$ with $\omega(n) \le \log n$ in Theorem~2A).
+  The $\pm\frac{1}{2}y\ln y$ terms cancel identically, leaving
+  \[
+    \ln T_3(d) \;\le\; -\frac{1-\alpha}{2}\,y\ln y + O(y\ln\ln y) \;\le\; -\frac{1}{8}\,y\ln y + O(y\ln\ln y) \;<\; 0.
+  \]
+\end{itemize}
+Therefore Range~3 is at most $y\exp\bigl(-(\delta - o_y(1))y\bigr) = o(1)$ uniformly across every slice $j \in [J]$!
+
+\begin{proof}[Proof of Theorem~\ref{thm:sqrt_n}]
+On the good-type event $\mathcal{E}_{\mathrm{type}}$ (probability $1 - \exp(-\Omega(n^{1/2}))$):
+For Theorem~2A ($y = \lceil \sqrt{n}/\omega(n)\rceil$, $\omega(n) \le \log n$), Ranges~1--3 give $\E[\widetilde{X}_1^2 \mid x]/(\E[\widetilde{X}_1 \mid x])^2 = 1 + o(1)$, so $\Prob(\widetilde{X}_1 > 0 \mid x) \ge 1 - o(1)$ by Paley--Zygmund.
+For Theorem~2B ($y = \lceil c_\delta(p_0,L)\sqrt{n}\rceil$), on every slice $j \in [J]$ we have $\E[\widetilde{X}_j^2 \mid x]/(\E[\widetilde{X}_j \mid x])^2 \le (1+o(1))\exp(1.05\,C_2(p_0,L)c_\delta^4) =: R_{\max}(p_0,L,\delta) < \infty$, so Paley--Zygmund gives
+\[
+  \Prob(\widetilde{X}_j > 0 \mid x) \;\ge\; \frac{1}{R_{\max}} \;=:\; q_1(p_0, L, \delta) \;>\; 0 \qquad \forall\, j \in [J].
+\]
+Since $G[B_1], \dots, G[B_J]$ are conditionally independent given $x$,
+\[
+  \Prob\bigl(F(G) < y \mid x\bigr) \;\le\; \prod_{j=1}^J \Prob(\widetilde{X}_j = 0 \mid x) \;\le\; (1 - q_1)^J \;\le\; \exp(-q_1 J) \;=\; \exp\bigl(-\Omega(n^{1/4})\bigr).
+\]
+Averaging over $x$ and adding $\Prob(\mathcal{E}_{\mathrm{type}}^c) \le \exp(-\Omega(n^{1/2}))$ proves~\eqref{eq:thm2_main}.
+
+Finally, to derive the exact closed-form~\eqref{eq:cstar_closed_form}, set $u := 1/v \in [4, 1/v_0]$ and observe that $u \mapsto \phi(\gamma; 1/u) = \ln\gamma - \frac{1}{2}\ln(2\pi) + \frac{1}{2}\ln u - \frac{L^2\gamma^2}{8}u$ is strictly concave on $[4, 1/v_0]$; hence its minimum is always achieved at an endpoint $v \in \{v_0, 1/4\}$.
+Because $\gamma \mapsto \phi(\gamma; v_0)$ peaks at $\frac{2\sqrt{v_0}}{L}$ and $\gamma \mapsto \phi(\gamma; 1/4)$ peaks at $\frac{1}{L}$, the unique global maximizer of $\min\{\phi(\gamma; v_0), \phi(\gamma; 1/4)\}$ is the unique endpoint-equalizing width $\gamma^*(p_0, L) \in (\frac{2\sqrt{v_0}}{L}, \frac{1}{L})$ satisfying $\phi(\gamma^*; v_0) = \phi(\gamma^*; 1/4)$, namely
+\[
+  \frac{1}{2}\ln\frac{1}{4v_0} \;=\; \frac{L^2(\gamma^*)^2}{8}\left(\frac{1}{v_0} - 4\right) \;\implies\; \gamma^*(p_0, L) \;=\; \frac{1}{L}\sqrt{s_0}, \qquad s_0 \;:=\; \frac{4v_0\ln(1/(4v_0))}{1 - 4v_0} \in (0, 1).
+\]
+Substituting $\gamma^* = \sqrt{s_0}/L$ into $\phi^* = \phi(\gamma^*; 1/4) = \frac{1}{2}\ln s_0 - \ln L - \frac{1}{2}\ln(\pi/2) - \frac{s_0}{2}$ gives
+\[
+  c_\delta(p_0, L) \;=\; e^{\frac{1}{2}(1 + \phi^* - \delta)} \;=\; e^{-\delta/2}\left(\frac{2e}{\pi}\right)^{1/4} L^{-1/2}\cdot s_0^{1/4}\exp\!\left(\frac{1 - s_0}{4}\right),
+\]
+proving~\eqref{eq:cstar_closed_form}.
+Since $s \mapsto s^{1/4}e^{(1-s)/4}$ has logarithmic derivative $\frac{1-s}{4s} > 0$ on $(0, 1)$ and equals $1$ at $s = 1$, $e^{-\delta/2}(2e/\pi)^{1/4} L^{-1/2}$ is the strict upper envelope approached as $p_0 \to 1/2^-$.
+\end{proof}
+
+\subsection{Exact Structural Obstructions to Conjecture~1.3}\label{sec:conj13_obstructions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cumulant_box}(2)]
+Fix any linear kernel $W(x,y) = p_0 + \alpha(x+y)$ ($\alpha = L \le \frac{1-2p_0}{2}$), whose full-graph Gaussian first-moment threshold is $y_{\mathrm{FM}}(\alpha) = \sqrt{e/\alpha}\sqrt{n}$ (yielding $\sqrt{2e}\sqrt{n} \approx 2.33164\sqrt{n}$ for Dyson--McKay's $W_{\mathrm{DM}}(x,y) = \frac{1}{2}(x+y)$ at $\alpha = 1/2$, and $2\sqrt{e}\sqrt{n} \approx 3.29744\sqrt{n}$ for the clipped kernel $W_{0.25}(x,y) = \frac{1}{4}+\frac{1}{4}(x+y)$ at $\alpha = 1/4$).
+On a uniform slice box $B_j = \{i \in [n] : x_i \in [c_0, c_0+w]\}$ of width $w = \gamma y^{-1/2}$ at $y = c\sqrt{n}$ with local edge variance $v_c := W(c_0,c_0)(1-W(c_0,c_0)) \in [v_0, 1/4]$ (equal to $v_0$ at $c_0 = 0$), write $x_u = c_0 + \frac{w}{2} + w u_u$ with $u_u \in [-1/2, 1/2]$.
+For every subset $S \subseteq B_j$ of size $y$, we have $\mu_u(S) - \bar{\mu}_S = \alpha(y-2)(x_u - \bar{x}_S)$ and $Lw = \alpha\gamma y^{-1/2} = o(1)$.
+To obtain a \emph{two-sided} asymptotic for $\frac{1}{y}\ln\Prob(A_S \mid x)$ from Theorem~\ref{thm:hyp41_43}(1):
+(i)~at any admissible degree $t$ with $|t - \bar{\mu}_S| = O_{p_0,\gamma}(1)$ (in particular $|t - \bar{\mu}_S| \le 2$), Lemma~\ref{lem:banach_tilt}(a) gives $\|\eta^*(t)\|_\infty = O_{p_0,\gamma}(y^{-1/2})$, so along $\tau\eta^*(t)$ ($\tau \in [0, 1]$) we have $\nabla^2\Lambda_S(\tau\eta^*(t)) = v_c A_S^{\mathrm{hom}}(I_y + O_{p_0,\gamma}(y^{-1/2}))$ and Taylor's theorem yields the two-sided expansion $\Phi_{\mathrm{cost}}(\eta^*(t)) = \frac{1}{2}g_0^\top(v_c A_S^{\mathrm{hom}})^{-1}g_0\bigl(1 + O_{p_0,\gamma}(y^{-1/2})\bigr)$, which (using $\sum_{u \in S}(\mu_u(S) - \bar{\mu}_S) = 0$ to cancel the $J_y$ term in $(A_S^{\mathrm{hom}})^{-1}$) equals $\frac{\alpha^2\gamma^2}{2 v_c}\sum_{u \in S}(u_u - \bar{u}_S)^2 + O_{p_0,\gamma}(y^{1/2})$, while $\frac{1}{2y}\ln\det\widetilde{A}_S = \frac{1}{2}\ln(v_c y) + O_{p_0,\gamma}(y^{-1/2})$;
+and (ii)~summing over at most $y$ even-parity degrees $t$ satisfies $\max_t \Prob(A_{S,t}\mid x) \le \Prob(A_S\mid x) \le y\max_t \Prob(A_{S,t}\mid x)$, where extreme degrees $|t - \bar{\mu}_S| > \delta_1 y$ are negligible by Hoeffding's inequality and on $|t - \bar{\mu}_S| \le \delta_1 y$ convexity of $t \mapsto \Phi_{\mathrm{cost}}(\eta^*(t))$ with curvature $\Theta_{p_0}(1)$ and slope $O_{p_0,\gamma}(1)$ at $\bar{\mu}_S$ (together with the $O_{p_0}(1)$ determinant slope of Section~\ref{sec:2d_poisson}(i)) forces the maximum to occur at $|t - \bar{\mu}_S| = O_{p_0,\gamma}(1)$, adding only $O(\frac{\ln y}{y})$ to $\frac{1}{y}\ln\Prob(A_S\mid x)$.
+Combining (i)--(ii) yields uniformly over all $S \subseteq B_j$:
+\[
+  \frac{1}{y}\ln\Prob(A_S \mid x) \;=\; -\frac{1}{2}\ln(2\pi v_c y) - \frac{\alpha^2\gamma^2}{2 v_c}\cdot\frac{1}{y}\sum_{u \in S}(u_u - \bar{u}_S)^2 + O_{p_0,\gamma}(y^{-1/2}).
+\]
+
+For the \emph{true annealed first moment} $\E[X_j]$, linearity of expectation over all $\binom{n}{y}$ subsets $S \subseteq [n]$ of size $y$ (since $\Prob(S \subseteq B_j) = w^y$ and conditional on $S \subseteq B_j$ the normalized types $u_1, \dots, u_y$ are i.i.d.\ $\mathrm{Unif}[-1/2, 1/2]$) gives the exact identity
+\[
+  \E[X_j] \;=\; \binom{n}{y} w^y\,\E_{u_1,\dots,u_y}\bigl[\Prob(A_S \mid x_S)\bigr]
+\]
+without conditioning on the random slice size $M_j$, where Stirling's formula applied directly to $\binom{n}{y}w^y$ yields $\frac{1}{y}\ln\bigl(\binom{n}{y}w^y\bigr) - \frac{1}{2}\ln(2\pi v_c y) = 1 + \ln(\gamma/c^2) - \frac{1}{2}\ln(2\pi v_c) + o(1)$.
+Set $\lambda := \frac{\alpha^2\gamma^2}{v_c}$.
+By the Gaussian Hubbard--Stratonovich identity $\exp(\frac{\lambda}{2}y\bar{u}^2) = \sqrt{\frac{\lambda y}{2\pi}}\int_{-\infty}^\infty \exp(-\frac{\lambda y}{2}m^2 + \lambda y\bar{u}m)\,dm$ applied to i.i.d.\ $u_1, \dots, u_y \sim \mathrm{Unif}[-1/2, 1/2]$,
+\[
+  \E\!\left[\exp\!\left(-\frac{\lambda}{2}\sum_{i=1}^y (u_i - \bar{u})^2\right)\right]
+  \;=\; \sqrt{\frac{\lambda y}{2\pi}}\int_{-\infty}^\infty \left(\int_{-1/2}^{1/2} e^{-\frac{\lambda}{2}(u-m)^2}\,du\right)^y dm.
+\]
+Since $F(m) := \int_{-1/2}^{1/2} e^{-\frac{\lambda}{2}(u-m)^2}\,du$ is smooth, even, and strictly unimodal with unique global maximum at $m = 0$ (as $F'(m) = -2 e^{-\frac{\lambda}{2}(m^2+1/4)}\sinh(\frac{\lambda m}{2})$), Laplace's method gives
+\begin{align*}
+  \frac{1}{y}\ln\E\!\left[\exp\!\left(-\frac{\lambda}{2}\sum_{i=1}^y (u_i - \bar{u})^2\right)\right]
+  &\;=\; \ln\!\left(\int_{-1/2}^{1/2} e^{-\frac{\alpha^2\gamma^2}{2v_c}u^2}\,du\right) + o(1) \\
+  &\;=\; \ln\!\left(\frac{\sqrt{2\pi v_c}}{\alpha\gamma}\operatorname{erf}\!\left(\frac{\alpha\gamma}{2\sqrt{2v_c}}\right)\right) + o(1).
+\end{align*}
+Adding $1 + \ln(\gamma/c^2) - \frac{1}{2}\ln(2\pi v_c)$ cancels $\gamma$ and $\sqrt{2\pi v_c}$ identically, yielding
+\[
+  \frac{1}{y}\ln\E[X_j] \;=\; \ln\!\left(\frac{e}{\alpha c^2}\operatorname{erf}\!\left(\frac{\alpha\gamma}{2\sqrt{2v_c}}\right)\right) + o(1)
+\]
+and hence the exact annealed threshold~\eqref{eq:cfm_box_erf}, which is strictly increasing in $\gamma$ and approaches $\sqrt{e/\alpha}$ as $\gamma \to \infty$ (dominated by exponentially rare subsets clustered near the box midpoint $m = 0$, with $v_c = v_0$ at $c_0 = 0$).
+
+By contrast, for \emph{typical (unfiltered) subsets} $S \subseteq B_j$ conditioned on $\mathcal{E}_{\mathrm{type}}$ (where $M_j = (1+o(1))\frac{\gamma}{c^2}y^{3/2}$ and Stirling's formula gives $\frac{1}{y}\ln\binom{M_j}{y} - \frac{1}{2}\ln(2\pi v_c y) = 1 + \ln(\gamma/c^2) - \frac{1}{2}\ln(2\pi v_c) + o(1)$), the empirical type variance of the $M_j = \Theta(n^{3/4})$ vertices in $B_j$ concentrates around $\frac{1}{12}w^2$ within relative error $O_P(M_j^{-1/2}) = O_P(n^{-3/8}) = o_P(1)$, so sampling $S \subseteq B_j$ uniformly without replacement yields $\E_{S \subseteq B_j}[\frac{1}{y}\sum_{u \in S}(u_u - \bar{u}_S)^2] = \frac{1}{12} + O_P(n^{-3/8}) + O(y^{-1})$ (a factor of $3$ smaller than Popoviciu's worst-case $\frac{1}{4}$).
+Consequently, the geometric-mean (quenched) exponent per vertex is
+\[
+  \frac{1}{y}\ln\!\left(\binom{M_j}{y}\exp\bigl(\E_{S \subseteq B_j}[\ln\Prob(A_S \mid x)]\bigr)\right)
+  \;=\; 1 + \ln\frac{\gamma}{c^2} - \frac{1}{2}\ln(2\pi v_c) - \frac{\alpha^2\gamma^2}{24 v_c} + o_P(1)
+\]
+(at $c_0 = 0$, $1 + \ln(\gamma/c^2) - \frac{1}{2}\ln(2\pi v_0) - \frac{\alpha^2\gamma^2}{24 v_0} + o_P(1)$).
+Maximizing over $\gamma > 0$ gives $\gamma_{\mathrm{box}}^* = \frac{2\sqrt{3 v_c}}{\alpha}$ (with $v_c$ cancelling identically!) and the exact typical-subset uniform-box ceiling~\eqref{eq:cbox_exact}, namely
+\[
+  \Cbox(\alpha) \;=\; \left(\frac{6e}{\pi \alpha^2}\right)^{1/4}, \qquad \frac{\Cbox(\alpha)}{\sqrt{e/\alpha}} \;=\; \left(\frac{6}{\pi e}\right)^{1/4} \;\approx\; 0.91554 \;<\; 1
+\]
+independently of $\alpha$ and $v_c$ (explicitly $\Cbox(1/2) = (24e/\pi)^{1/4} \approx 2.13471$ and $\Cbox(1/4) = (96e/\pi)^{1/4} \approx 3.01894$).
+By strict Jensen's inequality for $\lambda > 0$, $\Cbox(\alpha)$ sits strictly below $c_{\mathrm{FM,box}}(\gamma_{\mathrm{box}}^*;\alpha,v_c) < \sqrt{e/\alpha}$, and caps any unfiltered uniform-box second-moment count (such as $\widetilde{X}_j$, which weights every $S \subseteq B_j$ equally rather than exponentially tilting toward tight mid-box sub-clusters).
+
+For any $W$ satisfying Definition~\ref{def:gtype}, the $1$D diagonal trace $g(t) := W(t,t)$ is $2L$-Lipschitz and maps $[0,1]$ into $[p_0, 1-p_0]$.
+By Rademacher's theorem on $\R$, $g$ is differentiable almost everywhere on $[0,1]$ and absolutely continuous, so
+\[
+  \left|\int_0^1 \frac{1}{2}g'(t)\,dt\right| \;=\; \frac{|W(1,1) - W(0,0)|}{2} \;\le\; \frac{1 - 2p_0}{2} \;<\; \frac{1}{2}.
+\]
+When $W$ is $C^1$, symmetry gives $\partial_1 W(t,t) = \partial_2 W(t,t) = \frac{1}{2}g'(t)$, so the mean value theorem yields $\inf_{t \in [0,1]}|\partial_1 W(t,t)| \le (1-2p_0)/2 < 1/2$ universally, independent of $L$.
+(By contrast, for non-smooth Lipschitz graphons such as $W(x,y) = \frac{1}{2} + \frac{1}{4}|x-y| \in [1/2, 3/4]$ with $L = 1/4$, the diagonal trace $g(t) \equiv \frac{1}{2}$ is constant, yet the one-sided partial derivatives $\partial_1^\pm W(t,t) = \pm 1/4$ disagree everywhere because the diagonal has $2$D Lebesgue measure zero.)
+\end{proof}
+
+\begin{remark}[Three exact obstructions separating uniform-slice second moments from Conjecture~1.3]\label{rem:conj13_barriers}
+Our proof of Theorem~\ref{thm:sqrt_n} reaches $c^*(0.25, 0.25) = 2.23149$ for $W_{0.25}$ ($73.92\%$ of $\Cbox(1/4)$ and $67.67\%$ of $2\sqrt{e}$) and $c^*(0.25, 0.5) = 1.57790$ at the Dyson--McKay slope $L = 0.5$ ($73.92\%$ of $\Cbox(1/2)$ and $67.67\%$ of $\sqrt{2e}$), exposing three distinct obstructions to reaching the full conjectured constant $\sqrt{2e} \approx 2.33164$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Unfiltered hard box vs.\ Gaussian-weighted type window:} Although the annealed first moment $\E[X_j]$ on a hard slice box approaches $\sqrt{e/\alpha}$ via exponentially rare mid-box sub-clusters~\eqref{eq:cfm_box_erf}, by~\eqref{eq:cbox_exact} any unfiltered uniform-box count (governed by typical subsets, such as $\widetilde{X}_j$) loses a factor $(6/(\pi e))^{1/4} \approx 0.91554$ relative to $\sqrt{e/\alpha}$ (plus another factor $3^{1/4} \approx 1.316$ between typical uniform variance $\frac{1}{12}w^2$ and Popoviciu worst-case $\frac{1}{4}w^2$ on unfiltered $\widetilde{X}_j$). Surpassing $\Cbox(\alpha)$ and recovering $\sqrt{2e}$ therefore requires Gaussian-weighted (sub-cluster-tilted) type windows centered around a minimum-slope point $t^*$ of $W(t,t)$ rather than unfiltered uniform slices.
+  \item \emph{Typical-pair variance floor $+\Theta(c^4)$:} By~\eqref{eq:w2_cancel}, at $y = c\sqrt{n}$ typical random pairs $(S, S')$ exhibit a strictly positive tilting-coupling shift $\Phi_{\mathrm{shift}} \sim +\frac{\alpha^2}{12 v_0}\frac{y^4}{n^2} = \frac{\alpha^2 c^4}{12 v_0} > 0$ (empirically $73\%$--$78\%$ of this asymptotic prediction, positive on $100\%$ of tested pairs), preventing $\Var(\widetilde{X}_j) = o((\E\widetilde{X}_j)^2)$ on a single slice. Disjoint-slice amplification surmounts this floor, \emph{provided} Range~3 holds up to $c \to \sqrt{2e}$.
+  \item \emph{Near-full-overlap $t=2$ barrier:} While our $2$-step Range~3 bound closes all $d \ge 1$ up to $c^*(0.25, 0.5) = 1.57790$, pushing $c$ all the way to $\sqrt{2e}$ requires exact $2$-copy local limit control at $d = O(1)$ ($\kappa = y - O(1)$)---the exact same $t=2$ barrier that keeps Krivelevich, Sudakov, and Wormald~\cite{krivelevich2011regular} at $o(n^{2/3})$ rather than the sharp constant $(2e^2/\pi)^{1/3} n^{2/3}$ in homogeneous $G(n,1/2)$.
+\end{enumerate}
+\end{remark}
+
+%======================================================================
+\section{Exact Finite Benchmarks and Computational Audits}\label{sec:audits}
+%======================================================================
+
+Every analytic lemma in Sections~\ref{sec:hyp41}--\ref{sec:sqrt_n} was independently audited numerically and symbolically; the accompanying numerical audit scripts and Lean~4 module \texttt{lean4/LevyRegularLemmas.lean} are provided as ancillary files with the preprint (and will be archived in a public repository upon publication). Zero violations were observed across all tests.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of zero-violation numerical and symbolic audits across all proof components.}
+\label{tab:audit_summary}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Proof Component Audited & Scope / Parameters & Tests & Violations \\
+\midrule
+Exact DFT \& tilting identity (Sec.~\ref{sec:hyp41}) & $y \in \{5,6,7\}$, err $\le 1.30\times 10^{-18}$ / $7.81\times 10^{-18}$ & $9$ & $0$ \\
+Exact DP regular counts (Fig.~\ref{fig:llt_poisson}(a)) & $y = 7..10$, $|H(10,5)| = 66{,}462{,}606$ ($3.62\%$ err) & $4$ & $0$ \\
+Banach contraction, convexity, PL bound & $y \in \{20,50,100\}$, res $\le 2.13\times 10^{-14}$, stress-test $q_{\mathrm{B}} \le 0.7656$ & $1{,}000$ & $0$ \\
+Inhomogeneous matrix norms \& IM hyp.~(d) & $\|T\|_1\sqrt{y} \le 3.1191$; $|R_5|/|z|^5 \le 0.001082$ & $1{,}508$ & $0$ \\
+Single-copy $2$-peak symmetry \& tail & sym $\le 2.78\times 10^{-18}$, cos-id $\le 7.39\times 10^{-13}$ & $5{,}000$ & $0$ \\
+$4$-peak invariance \& $2$-copy convex coupling & All $\kappa$ parities, sym $\le 2.07\times 10^{-16}$, $\|T_{12}\|_1\sqrt{y} \le 5.5194$ & $36$ & $0$ \\
+$2y$-torus tail audit (up to $\kappa \le 0.25\,y$) & $y \in \{20,32,48\}$, $p_0 \in \{0.15, 0.25, 0.40\}$ & $5{,}000$ & $0$ \\
+$2$D Poisson / Jacobi-theta ($h_y \in \{1,2\}$) & $p_0 \in [0.10,0.50]$, id err $\le 1.22\times 10^{-14}$ & $10{,}000$ & $0$ \\
+$2$-step Range~3 brute-force ($y \in \{5,6,7\}$) & Exact $G[I]$-bucketed $\Prob(A_{S'} \mid A_S, x)$ vs.\ $U(d)$ & $36$ & $0$ \\
+Half-space Cosine-Sum, Bessel, $d$-profile & $d \in [1, 0.75y]$, Bessel ratio $\le 0.74813$ & $5{,}000$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exact finite enumerations and single-copy local limit accuracy.}
+For $y \in \{5,6,7\}$ on linear and logistic inhomogeneous kernels, exact brute-force graph enumeration matches the discrete Fourier transform to $1.30\times 10^{-18}$ and the exact tilting identity~\eqref{eq:exact_tilt_id} to $7.81\times 10^{-18}$.
+By exact dynamic programming on homogeneous $p=1/2$, the number of $t$-regular graphs is $|H(7,4)| = 465$, $|H(8,4)| = 19{,}355$, $|H(9,4)| = 1{,}024{,}380$, and $|H(10,5)| = 66{,}462{,}606$; our tilted Isaev--McKay Theorem~4.4 prediction~\eqref{eq:thm1_llt_asym} tracks these exact probabilities with relative error $4.60\% \to 5.10\% \to 4.32\% \to 3.62\%$ already at $y = 10$ (Figure~\ref{fig:llt_poisson}(a), inset).
+Across $1{,}000$ random and adversarial $(P, t)$ stress-test instances ($y \in \{20, 50, 100\}$, $p_0 \in \{0.15, 0.25, 0.40\}$)---deliberately probing larger perturbations beyond the analytic radius $\delta_1(p_0)$ of Lemma~\ref{lem:banach_tilt}(a) where $q_{\mathrm{B}} \le 1/2$ holds---frozen-Jacobian Banach contraction still converges with residual $\le 2.13\times 10^{-14}$, theoretical contraction factor $q_{\mathrm{B}} \le 0.7656 < 1$, Lemma~4.9 ratio $\le 0.7166$, and Polyak--\L ojasiewicz ratio $\Phi_{\mathrm{cost}} / \mathrm{PL}_{\mathrm{ub}} \le 0.5538$ ($0$ violations).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_tilted_llt_and_cumulant_cancel.pdf}
+\caption{\textbf{(a)}~Exact two-copy $O(1)$ cumulant excess $\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2]$ across $x = \kappa/y \in [0, 0.25]$ for $p_0 \in \{0.20, 0.35, 0.50\}$, confirming zero linear $O(x)$ slope, universal $1/v_p$-cancellation onto $-x^2+2x^3$ through $O(x^3)$, and agreement with finite $k=60, \ell=6$ Wick evaluations; \emph{inset:} relative error of~\eqref{eq:thm1_llt_asym} against exact DP regular-graph counts ($y=7\dots 10$, $|H(10,5)| = 66{,}462{,}606$).
+\textbf{(b)}~Certified vs.\ empirical $2$D Poisson / Jacobi-theta excess $R_\Theta - 1$ for $h_y=2$ across $\rho_{12} \in [0, 1/16]$ ($10{,}000$ tuples, $0$ violations); \emph{inset:} flat stability of the $2\times 2$-whitened $2y$-torus preconditioner $\|T_{12}\|_1\sqrt{y} \le 5.5194$ all the way to linear overlap $\kappa/y = 0.25$.}
+\label{fig:llt_poisson}
+\end{figure}
+
+\paragraph{Two-copy factorization, cumulant cancellation, and 2D Poisson control.}
+Exact $2$-copy enumeration confirms the ratio factorization identity to $3.13\times 10^{-18}$ and the coupled tilting identity~\eqref{eq:tilt2_exact} to $9.49\times 10^{-20}$.
+At $k = 60, \ell = 6$ ($x = 0.10$), finite Wick evaluation of $\Delta\E[Q_4] - \frac{1}{2}\Delta\E[\Psi_3^2]$ gives $-0.007224$ ($p_0=0.50$), $-0.007238$ ($p_0=0.35$), and $-0.007307$ ($p_0=0.20$), tracking the exact limiting values $-0.008352$, $-0.008319$, and $-0.008167$ from~\eqref{eq:cumulant_series} (Figure~\ref{fig:llt_poisson}(a)).
+Across $10{,}000$ bivariate $(p_0, h, \rho, \bar{\mu}_1, \bar{\mu}_2)$ tuples, the $2$D Poisson identity holds to $1.22\times 10^{-14}$ with $0$ violations of~\eqref{eq:C_theta_bound}; at $h_y = 2$, the empirical worst-case slopes $0.1490$ ($p_0=0.50$), $0.4078$ ($p_0=0.25$), and $2.4126$ ($p_0=0.10$) sit comfortably below the certified bounds $0.2813$, $0.9981$, and $33.5361$ (Figure~\ref{fig:llt_poisson}(b)), while for even $y$ ($h_y = 1$) the certified bounds drop to $7.3\times 10^{-7}$, $5.6\times 10^{-5}$, and $0.040901$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Certified Theorem~\ref{thm:sqrt_n} constants (exact closed-form~\eqref{eq:cstar_closed_form} values; numerical audit grid agrees within $1.4\times 10^{-4}$ for $c^*$), Range~3 bottlenecks ($d=0$ and $d=1$), and practical single-slice Paley--Zygmund constants $c_{\mathrm{PZ}\ge 0.5} = (\ln(1.8)/C_2)^{1/4}$ (with $C_2 = 3L^2/v_0$) across all six benchmark models.}
+\label{tab:benchmark_cstar}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Benchmark Model & $(p_0, L)$ & $\gamma^*$ & $c^*(p_0, L)$ & $\%$ of $\sqrt{2e}$ & $c_{\mathrm{PZ}\ge 0.5}$ & $d=0$ slope & $d=1$ slope \\
+\midrule
+Clipped linear $W_{0.25}$ & $(0.25, 0.25)$ & $3.7160$ & $2.23149$ & $95.70\%$ & $0.8756$ & $-0.0500$ & $-0.3377$ \\
+Slope $L=0.5$ benchmark & $(0.25, 0.50)$ & $1.8580$ & $1.57790$ & $67.67\%$ & $0.6191$ & $-0.0500$ & $-0.3377$ \\
+General Lipschitz & $(0.25, 1.00)$ & $0.9290$ & $1.11574$ & $47.85\%$ & $0.4378$ & $-0.0500$ & $-0.3377$ \\
+Small density & $(0.10, 0.50)$ & $1.5162$ & $1.53192$ & $65.70\%$ & $0.5153$ & $-0.0500$ & $-0.1554$ \\
+Near-symmetric & $(0.40, 0.50)$ & $1.9796$ & $1.58190$ & $67.84\%$ & $0.6586$ & $-0.0500$ & $-0.5608$ \\
+Steep Lipschitz & $(0.25, 2.00)$ & $0.4645$ & $0.78895$ & $33.84\%$ & $0.3096$ & $-0.0500$ & $-0.3377$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_range3_and_sqrt_n_constants.pdf}
+\caption{\textbf{(a)}~Normalized Range~3 log-summand $\frac{1}{y}\ln T_3(d)$ across the full complementary overlap range $d = y - \kappa \in [0, 0.75\,y]$ at $y = 10^{10}$, illustrating the deep super-exponential $d^{-y/2}$ trough, why $d = 0$ ($-0.0500$) and $d = 1$ ($-0.1554, -0.3377, -0.5608$) are the sole remaining bottlenecks, and the $109\times$ jump over $\kappa^{-d/2}$ ($0.0144 \to 1.5779$).
+\textbf{(b)}~Certified constants $c^*(p_0, L)$ across the five $L \ge 0.5$ benchmark models compared against the exact $L=0.5$ typical-subset (unfiltered uniform-box) ceiling $\Cbox(1/2) = (24e/\pi)^{1/4} \approx 2.1347$ ($73.92\%$ reached at the slope $L=0.5$ benchmark $(0.25, 0.5)$) and Dyson--McKay's upper bound $\sqrt{2e} \approx 2.3316$ ($67.67\%$ reached), with zero-violation audit summary; for the clipped linear kernel $W_{0.25}$ ($L = 1/4$), $c^*(0.25, 0.25) = 2.23149$ similarly captures $73.92\%$ of $\Cbox(1/4) \approx 3.0189$ and $67.67\%$ of $2\sqrt{e} \approx 3.2974$.}
+\label{fig:range3_cstar}
+\end{figure}
+
+\paragraph{Range~3 verification and $\Omega(\sqrt{n})$ benchmark constants.}
+Brute-force $G[I]$-bucketing at $y \in \{5, 6, 7\}$ confirms~\eqref{eq:range3_2step} with $0$ violations across all $(y, p_0, d)$ triples, and $5{,}000$ asymptotic tuples verify Lemma~\ref{lem:halfspace_cos}, the Bessel bound $e^{-\lambda}I_0(\lambda) \le \sqrt{\pi/(8\lambda)}$ (maximum ratio $0.74813$), the $d = 2$ corner bound, and strict negativity of the entire Range~3 $d$-profile (Table~\ref{tab:benchmark_cstar} and Figure~\ref{fig:range3_cstar}).
+Notice that alongside the maximal certified constant $c^*(p_0, L)$ (which leverages $J = \Theta(n^{1/4})$ slices), Table~\ref{tab:benchmark_cstar} also reports $c_{\mathrm{PZ}\ge 0.5}$ where already a \emph{single} slice achieves Paley--Zygmund success probability $\ge 1/2$ ($0.8756$ for clipped $W_{0.25}$ and $0.6191$ at the slope $L=0.5$ benchmark $(0.25, 0.5)$).
+
+%======================================================================
+\section{Discussion, Open Problems, and Lean 4 Verification}\label{sec:discussion}
+%======================================================================
+
+We have unconditionally resolved Levy's Hypotheses~4.1 and~4.3~\cite{levy2026lower}, extended two-copy correlation control to linear overlaps $\kappa \le 0.25\,y$, and established the sharp order $F(G) \ge c^*(p_0,L)\sqrt{n}$ with stretched-exponential failure probability $\exp(-\Omega(n^{1/4}))$ across the entire Definition~\ref{def:gtype} family.
+Three concrete open problems naturally follow:
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Closing the remaining constant gap of Conjecture~1.3 ($1.5779 \to \sqrt{2e} \approx 2.3316$):}
+  By Remark~\ref{rem:conj13_barriers}, lifting $c^*(0.25, 0.5)$ from $1.5779$ past the typical-subset (unfiltered uniform-box) ceiling $\Cbox(1/2) \approx 2.1347$ all the way to $\sqrt{2e} \approx 2.3316$ (and analogously $2.2315 \to 2\sqrt{e} \approx 3.2974$ for $W_{0.25}$) requires replacing unfiltered uniform slices with Gaussian-weighted (sub-cluster-tilted) type windows centered at a minimum-slope point of $W(t,t)$, together with a switching or refined two-copy local limit argument handling near-full overlaps $d = O(1)$ (the $t=2$ KSW barrier).
+  \item \textbf{Sparse and $t$-uniform type-based hypergraphs:}
+  Extending Theorems~\ref{thm:hyp41_43}--\ref{thm:sqrt_n} to sparse graphons $W_n = n^{-\beta}W$ or $t$-uniform type-based hypergraphs $\mathcal{G}^{(t)}(n, W)$ ($t \ge 3$) is particularly inviting: for $t \ge 3$, the $(t-1)$-uniform boundary link hypergraph strengthens near-full-overlap anticoncentration dramatically, suggesting that Gaussian-weighted slices may yield the \emph{exact} leading constant directly for $t \ge 3$.
+  \item \textbf{Algorithmic complexity of finding regular induced subgraphs in $\Gtype$:}
+  Our disjoint-slice proof is non-constructive. Determining whether polynomial-time algorithms can find regular induced subgraphs of order $\Theta(\sqrt{n})$ in $\Gtype$, or whether an overlap-gap / low-degree computational barrier separates algorithmic search from the $\Theta(\sqrt{n})$ existence threshold, remains wide open.
+\end{enumerate}
+
+\paragraph{Machine-checked Lean~4 + Mathlib formalization.}
+Twelve supporting algebraic and trigonometric identities are machine-checked in Lean~4 (\texttt{v4.33.1}) with Mathlib (\texttt{v4.33.1}) in the accompanying module \texttt{lean4/LevyRegularLemmas.lean} (building with zero warnings, zero \texttt{sorry}s, and strictly the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}), while all analytic, matrix-perturbation, and asymptotic arguments remain proved in the text.
+Five substantive auxiliary formalizations carry the core machine-checked content:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \texttt{cosine\_sum\_halfspace\_lb}: complete, verbatim, self-contained formalization of the half-space Cosine-Sum inequality $\sum_{a<b}(1-\cos(\theta_a+\theta_b)) \ge \frac{d-2}{2}\sum_a(1-\cos\theta_a)$ for all $d \ge 2$ (Lemma~\ref{lem:halfspace_cos});
+  \item \texttt{four\_peak\_phase\_invariance}: complete formalization of exact $4$-peak phase invariance on $\T^{2y}$ for every shift pair $(\sigma_1, \sigma_2) \in \N^2$ when $2 \mid y t_1$ and $2 \mid y t_2$, independently of the overlap size $\kappa$ (Lemma~\ref{lem:4peak});
+  \item \texttt{two\_copy\_cumulant\_vp\_cancel}: exact rational-function expansion verifying that the limiting formulas for $\Delta\E[Q_4]$ and $\Delta\E[\Psi_3^2]$ expand as $-x^2 + 2x^3 + \frac{-52p^2+52p-7}{6p(p-1)}x^4 + x^5 R(x,p)$ with complete $1/v_p$ cancellation through $O(x^3)$ (asymptotic Wick derivation remains analytic);
+  \item \texttt{poisson\_2d\_det\_cancel\_schur4d}: exact $4$D Schur analytic inequality $(1 - x^2(2-x)^2)^{-1/2} \le e^{2x^2}$ (and $-\frac{1}{2}\ln(1 - x^2(2-x)^2) \le 2x^2$) on $[0, 1/4]$, together with the $(1-\rho^2)^{\pm 1/2}$ cancellation and AM--GM scalar identities ($2$D Poisson summation and the $4\times 4$ block determinant reduction remain analytic);
+  \item \texttt{range3\_two\_step\_d2\_corner}: exact $d = 2$ Poisson-binomial corner bound $\max_m \Prob(\mathrm{Ber}(p_1)+\mathrm{Ber}(p_2)=m) \le p_0^2+(1-p_0)^2 \le 1-p_0$ and algebraic exponent combination $a^d b^{y-d} \le C^y$ (Fourier--Bessel integration in Proposition~\ref{prop:range3_2step} remains analytic).
+\end{enumerate}
+Seven additional routine algebraic and arithmetic consistency checks---\texttt{tilting\_cost\_nonneg}, \texttt{tilting\_cost\_pl\_quad\_ub}, \texttt{two\_peak\_phase\_invariance}, \texttt{two\_copy\_tilting\_convex\_ub}, \texttt{typical\_overlap\_w2\_cancel}, \texttt{disjoint\_slice\_pz\_amplify}, and \texttt{box\_vs\_conj13\_ratio\_d1\_dom}---are also compiled in the same module so that no intermediate scalar manipulation is left unchecked.
+
+\paragraph{Code and formalization availability.}
+The accompanying numerical audit scripts and Lean~4 module \texttt{lean4/LevyRegularLemmas.lean} are provided as ancillary files with the preprint and will be archived in a public repository upon publication.
+
+\paragraph{AI assistance and verification disclosure.}
+This work was developed by the author using an AI-assisted mathematical research workflow powered by Gemini~4 Neon, which contributed substantially to exploring proof strategies, deriving intermediate estimates, drafting the manuscript, implementing the numerical and symbolic audit scripts, and writing the Lean~4 formalizations. To mitigate the risk of unverified AI-generated arguments, the supporting algebraic and trigonometric identities summarized above are machine-checked in Lean~4 (\texttt{LevyRegularLemmas.lean}, zero \texttt{sorry}s, strictly standard axioms), and the intermediate analytic estimates are audited numerically and symbolically in the ancillary bundle. The full asymptotic and analytic arguments in Sections~2--4 remain prose proofs; the author welcomes independent specialist scrutiny and corrections.
+
+{\small
+\let\oldthebibliography\thebibliography
+\renewcommand\thebibliography[1]{\oldthebibliography{#1}\setlength{\itemsep}{2pt plus 1pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{plain}
+\bibliography{refs}
+}
+
+\end{document}
