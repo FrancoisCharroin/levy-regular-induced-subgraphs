@@ -110,7 +110,7 @@ Let $W : [0,1]^2 \to [p_0, 1-p_0]$ satisfy Definition~\ref{def:gtype}, let $B = 
     \Prob(A_{S,t} \mid x) \;=\; \bigl(1 + O((\log y)^9 y^{-1/2})\bigr)\, e^{-\Phi_{\mathrm{cost}}(\eta^*)} \cdot 2(2\pi)^{-y/2}\bigl(\det \widetilde{A}_S\bigr)^{-1/2} e^{\E[Q_4] - \frac{1}{2}\E[\Psi_3^2]},
   \end{equation}
   with $\widetilde{A}_S = A_S(\widetilde{P})$ and $O(1)$ Gaussian cumulants $\E[Q_4] - \frac{1}{2}\E[\Psi_3^2] = -\frac{1}{12\bar{v}_S} - \frac{1}{6} + O_{p_0}(Lw + y^{-1})$, where $\bar{v}_S := \binom{y}{2}^{-1}\sum_{\{u,v\} \subset S}\tilde{p}_{uv}(1-\tilde{p}_{uv})$ denotes the average \emph{tilted} edge variance on $S$.
-  In particular, Levy's Hypothesis~4.1~\eqref{eq:hyp41_verbatim} holds verbatim (deterministically for every $x$) for all sufficiently large $y$ with universal $c = (2\pi)^{-1/2} \approx 0.39894$ and $C(p_0) = \frac{4}{p_0(2-p_0)}$ (asymptotically $\frac{1.05}{2v_0}$), where the exponent absorption $(c_1/\sqrt{y})^y e^{\E[Q_4] - \frac{1}{2}\E[\Psi_3^2]} \ge (c/\sqrt{y})^{y-1}$ (absorbing both the extra $y^{-1/2}$ and the $O_{p_0}(1)$ cumulant factor) already holds for all $y \ge y_0(p_0) \in \{4,5,6\}$.
+  In particular, Levy's Hypothesis~4.1~\eqref{eq:hyp41_verbatim} holds verbatim (deterministically for every $x$) for all sufficiently large $y$ with universal $c = (2\pi)^{-1/2} \approx 0.39894$ and $C(p_0) = \frac{4}{p_0(2-p_0)}$ (asymptotically $\frac{1.05}{2v_0}$), where the exponent absorption $(c_1/\sqrt{y})^y e^{\E[Q_4] - \frac{1}{2}\E[\Psi_3^2]} \ge (c/\sqrt{y})^{y-1}$ (absorbing both the extra $y^{-1/2}$ and the $O_{p_0}(1)$ cumulant factor) already holds for all $y \ge y_0(p_0) := \bigl\lceil 3 + \frac{2}{3 p_0(2 - p_0)} \bigr\rceil$.
 
   \item \textbf{Linear-overlap correlation and Hypothesis~4.3 ($\mathrm{COR}(w,y)$):}
   Uniformly over all $S, S' \subseteq B$ with $|S|=|S'|=y$ and overlap $\kappa := |S \cap S'| \in [2,\, \eta y]$ where $\eta := 0.25$,
@@ -429,10 +429,10 @@ To deduce Levy's Hypothesis~4.1~\eqref{eq:hyp41_verbatim} verbatim, note that $\
 \]
 Setting $c_1 := \sqrt{2/\pi} \approx 0.79788$ and $c := \frac{1}{2}c_1 = (2\pi)^{-1/2} \approx 0.39894$, we observe that the extra factor $\sqrt{y}^{-1}$ between the exact fixed-$t$ exponent $y/2$ and Levy's $(y-1)/2$ is absorbed by $(c_1/c)^{y-1} = 2^{y-1}$:
 \[
-  (y-1)\ln 2 + \ln c_1 - \tfrac{1}{2}\ln y - \Bigl(\tfrac{1}{12\tilde{v}_{\min}} + \tfrac{1}{6} + 0.1\Bigr) \;\ge\; 0
+  (y-1)\ln 2 + \ln c_1 - \tfrac{1}{2}\ln y - \Bigl(\tfrac{1}{12\tilde{v}_{\min}} + \tfrac{1}{6} + 0.1\Bigr) \;\ge\; 0.
 \]
-for all $y \ge y_0(p_0)$ (explicitly $y_0 = 6$ for $p_0=0.10$, $y_0=5$ for $p_0=0.15$, and $y_0=4$ for $p_0 \ge 0.25$).
-Finally, since $\tilde{v}_{\min} \ge \frac{1}{2}p_0(1-\frac{1}{2}p_0) = \frac{p_0(2-p_0)}{4}$, we have $\frac{1}{2\tilde{v}_{\min}(y-2)} \le \frac{1}{\tilde{v}_{\min} y} \le \frac{4}{p_0(2-p_0)y}$ for $y \ge 4$; substituting~\eqref{eq:pl_quad_ub} into~\eqref{eq:thm1_llt_asym} yields~\eqref{eq:hyp41_verbatim} with $c = 0.39894$ and $C(p_0) = \frac{4}{p_0(2-p_0)}$.
+Indeed, for all $y \ge 4$, $y \mapsto (y-1)\ln 2 + \ln c_1 - \frac{1}{2}\ln y - (\frac{1}{6} + 0.1) - \frac{y-3}{2}$ has derivative $\ln 2 - \frac{1}{2} - \frac{1}{2y} \ge \ln 2 - \frac{5}{8} > 0$ and equals $2\ln 2 + \ln c_1 - \frac{23}{30} \approx 0.3938 > 0$ at $y = 4$; since $\tilde{v}_{\min} \ge \frac{1}{2}p_0(1-\frac{1}{2}p_0) = \frac{p_0(2-p_0)}{4}$ gives $\frac{1}{12\tilde{v}_{\min}} \le \frac{1}{3 p_0(2-p_0)}$, the inequality holds universally for every $p_0 \in (0, 1/2)$ and all $y \ge y_0(p_0) := \bigl\lceil 3 + \frac{2}{3 p_0(2 - p_0)} \bigr\rceil$ (while the sharp numerical threshold reduces to $y_0 \in \{4, 5, 6\}$ for $p_0 \ge 0.10$---explicitly $6$ at $p_0=0.10$, $5$ at $p_0=0.15$, and $4$ for $p_0 \ge 0.25$---and equals $29$ at $p_0 = 0.01$).
+Finally, since $\tilde{v}_{\min} \ge \frac{p_0(2-p_0)}{4}$, we have $\frac{1}{2\tilde{v}_{\min}(y-2)} \le \frac{1}{\tilde{v}_{\min} y} \le \frac{4}{p_0(2-p_0)y}$ for $y \ge 4$; substituting~\eqref{eq:pl_quad_ub} into~\eqref{eq:thm1_llt_asym} yields~\eqref{eq:hyp41_verbatim} with $c = 0.39894$ and $C(p_0) = \frac{4}{p_0(2-p_0)}$.
 \end{proof}
 
 %======================================================================
@@ -483,8 +483,10 @@ since $y \ge 4$ and $\kappa \le 0.25\,y$.
 Adding the identical bound on $E_2$ and multiplying by $\tilde{v}_{\min}$ proves~\eqref{eq:A12_spectral_lb}.
 
 For part~(b), pre-whiten $A_{12,0}$ by $S_{0,0} := D_{2,0}^{-1/2}$, where $D_{2,0}$ collects the $2\times 2$ principal blocks on $\{u, y+u\}$ ($u \in I$) and $1\times 1$ diagonal entries on $A \cup B'$.
-As in~\eqref{eq:prewhitener_D2} below, $\|S_{0,0}\|_\infty = O_{p_0}(y^{-1/2})$ and $M_0 := S_{0,0} A_{12,0} S_{0,0}$ has unit diagonal, off-diagonal ratio $r_{M_0} = O(1)$, and $\lambda_{\min}(M_0) \ge 0.70$ (since the homogeneous limit satisfies $\lambda_{\min}(M_{0,\mathrm{hom}}) = 1 - \frac{\kappa}{y-1} \ge \frac{5}{7} > 0.70$ for all $y \ge 8$ and $2 \le \kappa \le 0.25\,y$, with $O_{p_0}(Lw)$ variance perturbation controlled by small $\delta_1(p_0)$).
-Applying Isaev--McKay~\cite[Lemma~4.9(b)]{isaev2018complex} to $M_0$ yields $\|M_0^{-1}\|_\infty = O(1)$, hence $\|A_{12,0}^{-1}\|_\infty = \|S_{0,0} M_0^{-1} S_{0,0}\|_\infty \le \|S_{0,0}\|_\infty^2\|M_0^{-1}\|_\infty = O_{p_0}(y^{-1})$ and $R_{12} = 2\|A_{12,0}^{-1}g_{12,0}\|_\infty = O_{p_0}(Lw + \max_j|\Delta_j|/y)$.
+Let $v_{\min} := \min_e p_e(1-p_e) \ge v_0$ and $v_{\max} := \max_e p_e(1-p_e) \le \frac{1}{4}$.
+As in~\eqref{eq:prewhitener_D2} below, $\|S_{0,0}\|_\infty = O_{p_0}(y^{-1/2})$ and $M_0 := S_{0,0} A_{12,0} S_{0,0}$ has unit diagonal and off-diagonal ratio $r_{M_0} = O_{p_0}(1)$.
+Since every block of $D_{2,0}$ has largest eigenvalue at most $((y-1)+(\kappa-1))v_{\max} < \frac{5}{4}v_{\max}\,y$ (for $\kappa \le 0.25\,y$), Sylvester's congruence bound combined with part~(a) ($\lambda_{\min}(A_{12,0}) \ge \frac{1}{2}v_{\min}\,y$) gives $\lambda_{\min}(M_0) \ge \lambda_{\min}(A_{12,0})/\lambda_{\max}(D_{2,0}) \ge \frac{2}{5}(v_{\min}/v_{\max}) \ge \frac{8}{5}v_0 = \Omega_{p_0}(1)$.
+Applying Isaev--McKay~\cite[Lemma~4.9(b)]{isaev2018complex} to $M_0$ yields $\|M_0^{-1}\|_\infty = O_{p_0}(1)$, hence $\|A_{12,0}^{-1}\|_\infty = \|S_{0,0} M_0^{-1} S_{0,0}\|_\infty \le \|S_{0,0}\|_\infty^2\|M_0^{-1}\|_\infty = O_{p_0}(y^{-1})$ and $R_{12} = 2\|A_{12,0}^{-1}g_{12,0}\|_\infty = O_{p_0}(Lw + \max_j|\Delta_j|/y)$.
 On $B_\infty(0, R_{12})$, every edge parameter satisfies $|s_e| \le 4R_{12}$ (at most $2R_{12}$ on $E_1 \cup E_2$ and $4R_{12}$ on $E_I$), so $|v'(s)| \le \frac{1}{6\sqrt{3}}$ gives $\|\nabla^2\Lambda_{12}(\eta) - A_{12,0}\|_\infty \le \frac{2y}{3\sqrt{3}}(4R_{12}) = O(y R_{12})$.
 Thus $\|I - A_{12,0}^{-1}\nabla^2\Lambda_{12}(\eta)\|_\infty \le O_{p_0}(R_{12}) \le 1/2$ for $\delta_1(p_0)$ sufficiently small, so $T_{12}(B_\infty(0,R_{12})) \subseteq B_\infty(0,R_{12})$ and Banach's fixed-point theorem yields the unique global minimizer $\eta_{12}^* \in B_\infty(0, R_{12})$, keeping $\tilde{p}_e \in [\frac{1}{2}p_0, 1-\frac{1}{2}p_0]$.
 \end{proof}
@@ -512,9 +514,12 @@ Instead, we introduce the exact $2\times 2$-block pre-whitener $S_0 := D_2^{-1/2
   D_{2,u} \;=\; \begin{pmatrix} a_u & c_u \\ c_u & b_u \end{pmatrix}, \qquad
   c_u \;\le\; \frac{\kappa-1}{y-1}\bigl(1 + O_{p_0}(Lw + \delta_1)\bigr)\sqrt{a_u b_u} \;\le\; 0.27\sqrt{a_u b_u}.
 \end{equation}
-Since $c_u/\sqrt{a_u b_u} \le 0.27 < 1$ uniformly up to $\kappa \le 0.25\,y$, each $2\times 2$ block has bounded condition number, $\|S_0\|_1 = \|S_0\|_\infty = O_{p_0}(y^{-1/2})$, $\|S_0^{-1}\|_\infty = O_{p_0}(y^{1/2})$, and the whitened matrix $M := S_0 A_{12,\mathrm{IM}} S_0$ has unit diagonal $I_{2y}$, off-diagonal entries $O(y^{-1})$ ($r_M = 2y\max_{i\neq j}|M_{ij}| = O(1)$), and minimum eigenvalue $\gamma_M = \lambda_{\min}(M) \ge 1 - \eta - o(1) \ge 0.74$.
-Indeed, in the homogeneous constant-variance limit $M_{\mathrm{hom}}$, orthogonal decomposition into the zero-sum subspaces of $A, B'$ (eigenvalue $1 - O(y^{-1})$), the zero-sum subspace of $I$ (eigenvalues $1 - O(y^{-1})$ and $1$), the symmetric $2\times 2$ block-constant subspace (eigenvalues strictly $> 1$), and the antisymmetric $2\times 2$ block-constant subspace $M_- = \bigl(\begin{smallmatrix} 2-x & \sqrt{x} \\ \sqrt{x} & 1 \end{smallmatrix}\bigr) + O(y^{-1})$ (whose exact eigenvalues are $2$ and $1 - x$) gives $\lambda_{\min}(M_{\mathrm{hom}}) = 1 - x - O(y^{-1}) \ge 1 - \eta - O(y^{-1}) = 0.75 - O(y^{-1})$; entrywise $O_{p_0}(Lw + \delta_1)$ variance variation then perturbs $M$ by $O_{p_0}(Lw + \delta_1)$ in operator norm, yielding $\lambda_{\min}(M) \ge 1 - \eta - O_{p_0}(Lw + \delta_1 + y^{-1}) \ge 0.74$ for small $\delta_1(p_0)$ and large $y$.
-Applying~\cite[Lemma~4.9(d)]{isaev2018complex} to $M$ with $D = I_{2y}$ yields $T_M = M^{-1/2}$ with $\|T_M\|_1 = \|T_M\|_\infty \le (r_M + \sqrt{\gamma_M})/\sqrt{\gamma_M} = O(1)$, hence the (non-symmetric) preconditioner $T_{12} := S_0 T_M$ satisfies $T_{12}^\top A_{12,\mathrm{IM}} T_{12} = I_{2y}$ and
+Since $c_u/\sqrt{a_u b_u} \le 0.27 < 1$ uniformly up to $\kappa \le 0.25\,y$, each $2\times 2$ block has bounded condition number, $\|S_0\|_1 = \|S_0\|_\infty = O_{p_0}(y^{-1/2})$, $\|S_0^{-1}\|_\infty = O_{p_0}(y^{1/2})$, and the whitened matrix $M := S_0 A_{12,\mathrm{IM}} S_0$ has unit diagonal $I_{2y}$ and off-diagonal entries $O_{p_0}(y^{-1})$ ($r_M = 2y\max_{i\neq j}|M_{ij}| = O_{p_0}(1)$).
+Writing $\tilde{v}_{\max} := \max_e \tilde{v}_e \le \frac{1}{4}$, every block of $D_2$ has largest eigenvalue at most $\frac{1}{2}((y-1)+(\kappa-1))\tilde{v}_{\max} < \frac{5}{8}\tilde{v}_{\max}\,y$ (for $\kappa \le 0.25\,y$), so Sylvester's congruence bound combined with Lemma~\ref{lem:banach_2copy}(a) ($\lambda_{\min}(A_{12,\mathrm{IM}}) \ge \frac{1}{4}\tilde{v}_{\min}\,y$) immediately gives
+\[
+  \gamma_M \;=\; \lambda_{\min}(M) \;\ge\; \frac{\lambda_{\min}(A_{12,\mathrm{IM}})}{\lambda_{\max}(D_2)} \;\ge\; \frac{2}{5}\frac{\tilde{v}_{\min}}{\tilde{v}_{\max}} \;\ge\; \frac{8}{5}\tilde{v}_{\min} \;=\; \Omega_{p_0}(1).
+\]
+Applying~\cite[Lemma~4.9(d)]{isaev2018complex} to $M$ with $D = I_{2y}$ yields $T_M = M^{-1/2}$ with $\|T_M\|_1 = \|T_M\|_\infty \le (r_M + \sqrt{\gamma_M})/\sqrt{\gamma_M} = O_{p_0}(1)$, hence the (non-symmetric) preconditioner $T_{12} := S_0 T_M$ satisfies $T_{12}^\top A_{12,\mathrm{IM}} T_{12} = I_{2y}$ and
 \begin{align*}
   \|T_{12}\|_1 &\;\le\; \|S_0\|_1 \|T_M\|_1 \;=\; O_{p_0}(y^{-1/2}), &
   \|T_{12}\|_\infty &\;\le\; \|S_0\|_\infty \|T_M\|_\infty \;=\; O_{p_0}(y^{-1/2}), \\
@@ -805,7 +810,7 @@ In particular, the $(0,0)$ mode cancels $(1-\rho^2)^{\pm 1/2}$ identically, and 
   C_\Theta(v, h; \delta_\rho) \;:=\; \frac{\frac{8\pi^2 v}{h^2}\displaystyle\sum_{m_1, m_2 \neq 0} |m_1 m_2|\, q(v)^{(\frac{15}{16}-\delta_\rho)(m_1^2 + m_2^2)}}{\Bigl(\displaystyle\sum_{m \in \Z}(-1)^m q(v)^{m^2}\Bigr)^2}.
 \end{equation}
 Writing $C_\Theta(v, h) := C_\Theta(v, h; 0)$, the map $v \mapsto C_\Theta(v, h)$ is strictly decreasing on all $v \ge \frac{2h^2}{15\pi^2}$ (i.e., $v \ge \frac{8}{15\pi^2} \approx 0.05404$ for $h = 2$, covering all $p_0 \ge 0.06$, and $v \ge 0.01351$ for $h = 1$, with no upper cap on $v$).
-Moreover, for $\delta_\rho = o_y(1)$, replacing $\frac{15}{16}$ by $\frac{15}{16}-\delta_\rho$ multiplies $C_\Theta(v, h)$ by $1 + O_{p_0}(\delta_\rho) = 1 + o_y(1)$ uniformly on $v \ge v_0(1-o_y(1))$.
+Moreover, for any fixed $v_{\max} \ge \frac{16}{63}$ (e.g., $v_{\max} = \frac{1}{3}$) and $\delta_\rho = o_y(1)$, replacing $\frac{15}{16}$ by $\frac{15}{16}-\delta_\rho$ multiplies $C_\Theta(v, h)$ by $1 + O_{p_0, v_{\max}}(\delta_\rho) = 1 + o_y(1)$ uniformly on the compact interval $v \in [v_0(1-o_y(1)),\, v_{\max}]$ (which covers our downstream invocation below, where $\tilde{v} \le \frac{16}{63} < \frac{1}{3}$).
 Setting $C_\Theta(p_0) := \sup_{v \ge v_0} C_\Theta(v, 2)$, we have $C_\Theta(p_0) = C_\Theta(v_0, 2)$ for all $p_0 \ge 0.06$, explicitly $0.2813$ at $p_0 = 0.50$, $0.9981$ at $p_0 = 0.25$, and $33.5361$ at $p_0 = 0.10$ (while for even $y$, $h = 1$, $C_\Theta(v_0, 1) \le 0.040901$ already at $p_0 = 0.10$).
 \end{proposition}
 
@@ -818,7 +823,8 @@ Differentiating $\Theta_{12}(r; \mu_1, \mu_2)$ in $r \in [0, \rho]$ and using $2
   \bigl|\Theta_{12}(\rho) - \Theta_1(\mu_1)\Theta_1(\mu_2)\bigr| \;\le\; \rho \cdot (2|\ln q(v)|)\sum_{m_1, m_2 \neq 0}|m_1 m_2|\, q(v)^{(\frac{15}{16} - \delta_\rho)(m_1^2 + m_2^2)}.
 \]
 Since $\Theta_1(\mu) \ge \Theta_1(h/2) = \sum_{m \in \Z}(-1)^m q(v)^{m^2} = \prod_{k \ge 1}(1-q(v)^{2k})(1-q(v)^{2k-1})^2 > 0$ for all $\mu \in \R$ by the Jacobi triple product, dividing by $\Theta_1(\mu_1)\Theta_1(\mu_2)$ yields~\eqref{eq:C_theta_bound}.
-For monotonicity, as $v$ increases $q(v)$ strictly decreases, so the Jacobi triple product in the denominator strictly increases; meanwhile, each numerator summand $v\, q(v)^{\frac{15}{16}(m_1^2+m_2^2)} = v\exp(-\frac{15\pi^2}{4h^2}(m_1^2+m_2^2)v)$ with $m_1, m_2 \neq 0$ (hence $m_1^2+m_2^2 \ge 2$) has derivative $(1 - \frac{15\pi^2}{4h^2}(m_1^2+m_2^2)v)e^{-\dots} \le (1 - \frac{15\pi^2}{2h^2}v)e^{-\dots} < 0$ for all $v > \frac{2h^2}{15\pi^2}$ (with no upper cap on $v$), and smoothness in $(v, \delta_\rho)$ yields $C_\Theta(v, h; \delta_\rho) = (1 + O_{p_0}(\delta_\rho))C_\Theta(v, h)$ uniformly on $v \ge v_0(1-o_y(1))$.
+For monotonicity at $\delta_\rho = 0$, as $v$ increases $q(v)$ strictly decreases, so the Jacobi triple product in the denominator strictly increases; meanwhile, each numerator summand $v\, q(v)^{\frac{15}{16}(m_1^2+m_2^2)} = v\exp(-\frac{15\pi^2}{4h^2}(m_1^2+m_2^2)v)$ with $m_1, m_2 \neq 0$ (hence $m_1^2+m_2^2 \ge 2$) has derivative $(1 - \frac{15\pi^2}{4h^2}(m_1^2+m_2^2)v)e^{-\dots} \le (1 - \frac{15\pi^2}{2h^2}v)e^{-\dots} < 0$ for all $v > \frac{2h^2}{15\pi^2}$ (with no upper cap on $v$).
+Finally, for any fixed $v_{\max} \ge \frac{16}{63}$, on the compact rectangle $(v, \delta) \in [\frac{1}{2}v_0, v_{\max}] \times [0, \frac{1}{16}]$ the strictly positive numerator series $\sum_{m_1, m_2 \neq 0}|m_1 m_2|\,q(v)^{(\frac{15}{16}-\delta)(m_1^2+m_2^2)}$ is $C^\infty$ with uniformly bounded logarithmic $\delta$-derivative (since $q(v) \le q(\frac{1}{2}v_0) < 1$ and $v \le v_{\max}$), yielding $C_\Theta(v, h; \delta_\rho) = (1 + O_{p_0, v_{\max}}(\delta_\rho))C_\Theta(v, h)$ uniformly on $v \in [v_0(1-o_y(1)),\, v_{\max}]$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:hyp41_43}(2)]
@@ -827,7 +833,11 @@ We split $\sum_{t_1, t_2} \Prob(A_{S,t_1} \cap A_{S',t_2} \mid x)$ into three de
   \item \emph{Bulk degrees} $|t_j - \bar{\mu}_j| \le \sqrt{30\log y}$ ($j = 1, 2$):
   First expand both the single-copy tilting cost $g_j(\Delta_j) := -\Lambda_j^{(\bar{\mu}_j+\Delta_j)}(\eta_j^*(\Delta_j))$ and the single-copy determinant factor $(\det\widetilde{A}_j^{(t_j)})^{-1/2}$ in~\eqref{eq:thm1_llt_asym} on $|\Delta_j| \le \sqrt{30\log y}$.
   By the envelope theorem, $g_j(0) = \Phi_{\mathrm{type}, j}$, $g_j'(0) = -\sum_{u}\eta_{j,u}^{(0)} = O_{p_0}(y L^2 w^2) = O_{p_0}(1)$ (by Lemma~\ref{lem:convex_coupling}), and $g_j''(\Delta_j) = \one^\top A_j(\widetilde{P}_j(\Delta_j))^{-1}\one = \sigma^{-2}(1 + O_{p_0}(Lw + y^{-1}\sqrt{\log y}))$, where $\sigma^2 := 2\bar{v}_B\frac{y-1}{y}$ is the common box variance.
-  Meanwhile, varying $t_j = \bar{\mu}_j + \Delta_j$ shifts each tilted edge variance by $\partial_{\Delta_j}\tilde{v}_{j,e} = \frac{1-2\bar{p}_B}{\bar{v}_B(y-1)}\tilde{v}_{j,e}(1 + O_{p_0}(Lw + |\Delta_j|/y))$, so Jacobi's formula (with $\sum_e \tilde{v}_{j,e}(e_u+e_v)^\top(\widetilde{A}_j^{(t_j)})^{-1}(e_u+e_v) = \mathrm{Tr}(I_y) = y$) produces the $\Theta_{p_0}(1)$ linear determinant drift
+  Meanwhile, varying $t_j = \bar{\mu}_j + \Delta_j$ shifts each tilted edge variance by
+  \[
+    \partial_{\Delta_j} \tilde{v}_{j,e} \;=\; \left(\frac{1 - 2\bar{p}_B}{\bar{v}_B(y-1)} + O_{p_0}\!\left(\frac{Lw + |\Delta_j|/y}{y}\right)\right)\tilde{v}_{j,e},
+  \]
+  so Jacobi's formula (with $\sum_e \tilde{v}_{j,e}(e_u+e_v)^\top(\widetilde{A}_j^{(t_j)})^{-1}(e_u+e_v) = \mathrm{Tr}(I_y) = y$) produces the $O_{p_0}(1)$ linear determinant drift (which vanishes at $\bar{p}_B = 1/2$)
   \begin{align*}
     -\frac{1}{2}\ln\frac{\det\widetilde{A}_j^{(t_j)}}{\det\widetilde{A}_j^{(0)}}
     &\;=\; -\frac{1-2\bar{p}_B}{2\bar{v}_B}\frac{y}{y-1}\,\Delta_j + O_{p_0}\!\left(Lw|\Delta_j| + \frac{\Delta_j^2}{y}\right) \\
@@ -869,7 +879,7 @@ We split $\sum_{t_1, t_2} \Prob(A_{S,t_1} \cap A_{S',t_2} \mid x)$ into three de
     \cdot \prod_{j=1}^2 \frac{\tilde{\Theta}_1(\tilde{\mu}_j)}{\Theta_1(\tilde{\mu}_j)}.
   \end{align*}
   We bound each of the three factors explicitly:
-  (a)~for the $2$D Jacobi-theta factor, since $\tilde{v} := \tilde{\sigma}^2/2 = \frac{\bar{v}_B(1-y^{-1})}{1-(\rho'_{12})^2} \ge v_0(1-o_y(1))$ and $\rho'_{12} \le \frac{1}{16} + \delta_\rho$ with $\delta_\rho = O_{p_0}(Lw + y^{-1}) = o_y(1)$, Proposition~\ref{prop:2d_poisson} yields
+  (a)~for the $2$D Jacobi-theta factor, since $\rho'_{12} \le \frac{1}{16} + \delta_\rho \le \frac{1}{8}$ with $\delta_\rho = O_{p_0}(Lw + y^{-1}) = o_y(1)$ and $\bar{v}_B \in [v_0, \frac{1}{4}]$ implies $\tilde{v} := \tilde{\sigma}^2/2 = \frac{\bar{v}_B(1-y^{-1})}{1-(\rho'_{12})^2} \in \bigl[v_0(1-o_y(1)),\, \frac{16}{63}\bigr] \subset \bigl[v_0(1-o_y(1)),\, \frac{1}{3}\bigr]$ (as $\frac{1/4}{1-(1/8)^2} = \frac{16}{63} < \frac{1}{3}$), Proposition~\ref{prop:2d_poisson} (with $v_{\max} = \frac{1}{3}$) yields
   \[
     \frac{\tilde{\Theta}_{12}(\rho'_{12}; \tilde{\mu}'_1, \tilde{\mu}'_2)}{\tilde{\Theta}_1(\tilde{\mu}'_1)\tilde{\Theta}_1(\tilde{\mu}'_2)}
     \;\le\; 1 + C_\Theta(\tilde{v}, h_y; \delta_\rho)\,\rho'_{12}
